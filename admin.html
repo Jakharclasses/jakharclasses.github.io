@@ -488,6 +488,7 @@ button.bpub{background:#7c3aed;color:#fff}
         <input id="mCat" list="mCatList" placeholder="Category / Subject (jaise: राजस्थान का भूगोल)">
         <datalist id="mCatList"></datalist>
         <select id="mKind" style="margin-bottom:10px">
+          <option value="r2file">PDF file upload karo (Cloudflare R2)</option>
           <option value="file">PDF file upload karo (Supabase)</option>
           <option value="youtube">YouTube video link</option>
           <option value="pdflink">PDF ka link (R2 / Drive / aur kahin)</option>
@@ -1606,15 +1607,15 @@ function vidOpts(sel) {
     '<option value="' + ytIdA(m.url) + '"' + (sel === ytIdA(m.url) ? " selected" : "") + '>🎬 ' + esc(m.title) + '</option>').join("");
 }
 function matKindUI() {
-  const k = $("mKind").value;
+  const k = $("mKind").value, isF = (k === "file" || k === "r2file");
   $("mVid").classList.toggle("hide", k === "youtube");
-  $("mFile").classList.toggle("hide", k !== "file");
-  $("mQ").classList.toggle("hide", k !== "file");
-  $("mTitle").classList.toggle("hide", k === "file" || (k === "youtube" && !YT_MANUAL));
+  $("mFile").classList.toggle("hide", !isF);
+  $("mQ").classList.toggle("hide", !isF);
+  $("mTitle").classList.toggle("hide", isF || (k === "youtube" && !YT_MANUAL));
   $("mTitle").placeholder = k === "youtube" ? "Title (optional — sirf tab likho jab auto fetch na ho)" : "Title (jaise: राजस्थान की जलवायु - Notes)";
   $("mCat").classList.toggle("hide", k === "youtube");
   $("mYtInfo").classList.toggle("hide", k !== "youtube" || !$("mYtInfo").textContent);
-  $("mUrl").classList.toggle("hide", k === "file");
+  $("mUrl").classList.toggle("hide", isF);
   $("mUrl").placeholder = k === "youtube" ? "https://youtu.be/... ya https://www.youtube.com/watch?v=..." : "https://... (PDF ka seedha link)";
 }
 let YT_T = { id: "", title: "" }, YT_MANUAL = false, YT_TOK = 0, YT_TMR = null;
@@ -1672,7 +1673,7 @@ async function ytSave() {
   finally { $("mSave").disabled = false; }
 }
 async function matSave() {
-  if ($("mKind").value === "file") return matSaveBulk();
+  if ($("mKind").value === "file" || $("mKind").value === "r2file") return matSaveBulk();
   if ($("mKind").value === "youtube") return ytSave();
   const msg = $("mMsg"); msg.style.color = "var(--bad)"; msg.textContent = "";
   const title = $("mTitle").value.trim(), category = $("mCat").value.trim(), k = $("mKind").value;
@@ -1720,6 +1721,22 @@ function matPick() {
   fs.forEach(f => { if (!MQ.some(q => q.f.name === f.name && q.f.size === f.size)) MQ.push({ f, title: matTitleFrom(f.name), err: "" }); });
   renderMQ();
 }
+const R2_API = "https://jakhar-pdf.nvinu2259.workers.dev";   /* PYQ PDF wala hi Cloudflare Worker */
+function r2Put(blob, key, onp) {
+  return new Promise((ok, no) => {
+    const x = new XMLHttpRequest();
+    x.open("PUT", R2_API + "/pdf?key=" + encodeURIComponent(key));
+    x.setRequestHeader("Authorization", "Bearer " + TOKEN);
+    x.setRequestHeader("Content-Type", "application/pdf");
+    x.timeout = 240000;
+    if (x.upload && onp) x.upload.onprogress = e => { if (e.lengthComputable) onp(Math.round(e.loaded / e.total * 100)); };
+    x.onload = () => { let j = null; try { j = JSON.parse(x.responseText); } catch (e) {} if (x.status === 200 && j && j.key) ok(j); else no(new Error((j && j.error) || ("Cloudflare upload HTTP " + x.status))); };
+    x.onerror = x.ontimeout = () => no(new Error("Cloudflare Worker tak nahi pahunch paye (internet / Worker URL / CORS check karo)"));
+    x.send(blob);
+  });
+}
+const r2Del = key => { if (!key) return Promise.resolve(); return fetch(R2_API + "/pdf?key=" + encodeURIComponent(key), { method: "DELETE", headers: { Authorization: "Bearer " + TOKEN } }).catch(() => {}); };
+const r2KeyOf = u => (typeof u === "string" && u.indexOf(R2_API + "/pdf/") === 0) ? decodeURIComponent(u.slice((R2_API + "/pdf/").length).split("?")[0]) : "";
 async function matSaveBulk() {
   if (MQ_BUSY) return;
   const msg = $("mMsg"); msg.style.color = "var(--bad)"; msg.textContent = "";
@@ -1730,7 +1747,7 @@ async function matSaveBulk() {
     if (!/\.pdf$/i.test(f.name) && f.type !== "application/pdf") { msg.textContent = "PDF " + (i + 1) + ": sirf PDF file chalegi."; return; }
     if (f.size > 50 * 1024 * 1024) { msg.textContent = "PDF " + (i + 1) + ": file 50 MB se badi hai."; return; }
   }
-  const category = $("mCat").value.trim(), active = $("mAct").checked;
+  const category = $("mCat").value.trim(), active = $("mAct").checked, useR2 = $("mKind").value === "r2file";
   MQ_BUSY = true; $("mSave").disabled = true; $("mQ").style.pointerEvents = "none";
   let ok = 0; const keep = [];
   for (let i = 0; i < MQ.length; i++) {
@@ -1738,13 +1755,21 @@ async function matSaveBulk() {
     const set = (t, bad) => { if (st) { st.style.color = bad ? "var(--bad)" : "var(--mut)"; st.textContent = t; } };
     try {
       set("Upload ho raha hai...");
-      path = "pdfs/" + Date.now() + "_" + Math.random().toString(36).slice(2, 8) + ".pdf";
-      await api("/storage/v1/object/study-material/" + path, { method: "POST", headers: { "Content-Type": "application/pdf", "x-upsert": "false" }, body: q.f });
+      let rowFile;
+      if (useR2) {
+        path = "pyq/m" + Math.random().toString(36).slice(2, 8) + "-" + Date.now().toString(36) + ".pdf";   /* PYQ PDF wale key format jaisa — Worker ke rule se match */
+        await r2Put(q.f, path, v => set("Cloudflare par upload: " + v + "%"));
+        rowFile = { url: R2_API + "/pdf/" + path };
+      } else {
+        path = "pdfs/" + Date.now() + "_" + Math.random().toString(36).slice(2, 8) + ".pdf";
+        await api("/storage/v1/object/study-material/" + path, { method: "POST", headers: { "Content-Type": "application/pdf", "x-upsert": "false" }, body: q.f });
+        rowFile = { file_path: path };
+      }
       set("Save ho raha hai...");
-      await api("/rest/v1/materials", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify(Object.assign({ title: q.title.trim(), category, is_active: active, kind: "pdf", file_path: path }, $("mVid").value ? { video_id: $("mVid").value } : {})) });
+      await api("/rest/v1/materials", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify(Object.assign({ title: q.title.trim(), category, is_active: active, kind: "pdf" }, rowFile, $("mVid").value ? { video_id: $("mVid").value } : {})) });
       path = null; ok++; set("✓ Ho gaya");
     } catch (e) {
-      if (path) api("/storage/v1/object/study-material/" + path, { method: "DELETE" }).catch(() => {});
+      if (path) { if (useR2) r2Del(path); else api("/storage/v1/object/study-material/" + path, { method: "DELETE" }).catch(() => {}); }
       q.err = "Fail: " + e.message; keep.push(q); set(q.err, true);
     }
   }
@@ -1770,6 +1795,7 @@ async function mClick(e) {
     } else if (b.dataset.mact === "del") {
       if (!await askConfirm({ title: "Material delete karein?", body: '"' + m.title + '"\n\nYe hamesha ke liye hat jayega (file bhi).', danger: true })) return;
       if (m.file_path) await api("/storage/v1/object/study-material/" + m.file_path, { method: "DELETE" });
+      else if (r2KeyOf(m.url)) await r2Del(r2KeyOf(m.url));
       const r = await api("/rest/v1/materials?id=eq." + m.id, { method: "DELETE", headers: { Prefer: "return=representation" } });
       if (!r || !r.length) throw new Error("Delete nahi hua.");
     }
@@ -2060,7 +2086,7 @@ function mountMatForm(n) {
   $(n === "pdf" ? "fPdf" : "fYt").appendChild($("matForm"));
   const k = $("mKind");
   [...k.options].forEach(o => { const yt = o.value === "youtube"; o.hidden = o.disabled = (n === "pdf") ? yt : !yt; });
-  if (n === "yt") k.value = "youtube"; else if (k.value === "youtube") k.value = "file";
+  if (n === "yt") k.value = "youtube"; else if (k.value === "youtube") k.value = "r2file";
   k.classList.toggle("hide", n === "yt");
   $("mFormT").textContent = n === "yt" ? "+ Naya YouTube link jodo" : "+ Nayi PDF jodo";
   $("mMsg").textContent = "";
