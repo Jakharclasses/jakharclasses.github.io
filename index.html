@@ -243,6 +243,19 @@ a.row{text-decoration:none;color:inherit}
 .dvn{position:absolute;top:10px;left:10px;z-index:1;min-width:30px;height:30px;padding:0 9px;border-radius:15px;background:rgba(11,58,140,.92);color:#fff;font-weight:700;font-size:14px;display:grid;place-items:center}
 .dvb{padding:14px}.dvt2{margin:0 0 10px;font-size:16px;line-height:1.35;overflow-wrap:anywhere;cursor:pointer}
 .dvd{width:100%;min-height:46px}.dve{color:var(--bad);font-size:13px;margin-top:6px}
+.dvab{display:flex;gap:10px}.dvab .dvd{flex:1.6;width:auto}.dvab .dvshr{flex:1;width:auto;min-height:46px;white-space:nowrap}
+.shso{position:fixed;inset:0;z-index:60;background:rgba(10,16,28,.55);display:flex;align-items:flex-end;justify-content:center}
+.shsb{width:100%;max-width:520px;background:#fff;color:#16202e;border-radius:20px 20px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.25);animation:shsup .22s ease-out}
+@keyframes shsup{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.shsh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.shsh b{font-size:17px}
+.shsx{border:0;background:#eef2fa;color:#475569;width:32px;height:32px;border-radius:50%;font-size:15px}
+.shst{font-weight:700;font-size:14.5px;line-height:1.35;overflow-wrap:anywhere;margin:4px 0 8px}
+.shsl{font-size:12px;color:#64748b;background:#f3f6fc;border:1px solid #e1e8f5;border-radius:10px;padding:8px 10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin-bottom:14px}
+.shsg{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:10px}
+.shsg button{border:0;border-radius:14px;background:#f3f6fc;color:#16202e;font-weight:700;font-size:12.5px;padding:12px 4px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.shsg button i{font-style:normal;font-size:24px;line-height:1}
+.shsg button:active{transform:scale(.97)}
+.dark .shsb{background:#19243a;color:#e8eefc}.dark .shsx{background:#26344f;color:#cbd5e1}.dark .shsl{background:#142038;border-color:#2b3956;color:#9fb0cc}.dark .shsg button{background:#22314d;color:#e8eefc}
 .dvr{margin-top:14px;padding:12px;border-radius:12px;background:#f3f6fc;border:1px solid var(--line)}
 .dvr h4{margin:0 0 8px;font-size:14px;color:var(--navy)}
 .dvk{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:8px}
@@ -1470,7 +1483,7 @@ function home(){
    <button style="background:#7c3aed" data-cat="mock" onclick="mockList('home')">${nb("mock")}<span>🎯</span><b>Full Mock Test</b><small>All Subjects Combined</small></button>
    <button style="background:#f59e0b" onclick="mistakes()"><span>🔍</span><b>Mistake Analysis</b><small>गलतियाँ सुधारें</small></button>
    <button style="background:#e11d1d" onclick="youtube()"><span class="yti">${YT}</span><b>YouTube</b><small>Videos &amp; PDF</small></button>
-   <button class="dvt" style="background:linear-gradient(135deg,#be123c,#f43f5e)" onclick="location.href='rank-analyzer.html'">${nbNew("rank","linear-gradient(135deg,#be123c,#f43f5e)")}<span>📊</span><b>Rank Analysis करें</b><small>Lab Assistant · रैंक व कटऑफ़</small></button></div>
+   <button class="dvt" style="background:linear-gradient(135deg,#0f766e,#14b8a6)" onclick="dvDocs()">${nbNew("cet","linear-gradient(135deg,#0f766e,#14b8a6)")}<span>📑</span><b>All CET Paper &amp; Solution</b><small>All Set · Paper + Solution PDF</small></button></div>
   <button class="seemore" onclick="seeMore()">See More &nbsp;→</button>
   <div class="sh"><h3>हाल की गतिविधि</h3><a onclick="goTab('tests')">सभी देखें →</a></div>
   <div class="card act">${H.length?H.slice(0,3).map(actRow).join(""):"<small>अभी कोई टेस्ट नहीं दिया — ऊपर से शुरू करें।</small>"}</div></main>`,"home");homeExtras();
@@ -1950,7 +1963,7 @@ function SQ(o){
 const DV_PDFJS="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
 let DVS={ok:0,docs:[],rem:{},shown:0},DV_LIB=null,DV_Q=Promise.resolve(),DV_IO=null;
 const dvE=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const dvFileUrl=d=>SM_BASE+"/storage/v1/object/public/dv-documents/"+d.file_path.split("/").map(encodeURIComponent).join("/");
+const dvFileUrl=d=>/^https:\/\//i.test(d.file_path||"")?d.file_path:SM_BASE+"/storage/v1/object/public/dv-documents/"+d.file_path.split("/").map(encodeURIComponent).join("/");
 const dvDate=s=>new Date(s).toLocaleString("en-IN",{day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"});
 const dvFname=d=>((String(d.title||"").replace(/[\\\/:*?"<>|]+/g,"").replace(/\s+/g," ").trim().slice(0,80))||"document")+".pdf";
 function dvLib(){
@@ -2016,7 +2029,7 @@ function dvCard(d,i){
   const rem=rs.length?rs.map(r=>`<div class="dvk"><div class="dvkm"><b>Admin</b> — ${dvE(dvDate(r.created_at))}</div><div class="dvkt">${dvE(r.remark_text)}</div></div>`).join(""):`<div class="dvno">No updates yet</div>`;
   return `<div class="dvc"><div class="dvp" data-i="${i}" onclick="dvView(${i})"><span class="dvn">${i+1}</span>${DV_PH}</div>
   <div class="dvb"><h3 class="dvt2" onclick="dvView(${i})">${dvE(d.title)}</h3>
-  <div><button class="btn dvd" onclick="dvDl(${i},this)">⬇ Download PDF</button><div class="dve"></div></div>
+  <div class="dvw"><div class="dvab"><button class="btn dvd" onclick="dvDl(${i},this)">⬇ Download PDF</button><button class="btn ghost dvshr" onclick="dvShare(${i})">🔗 Share</button></div><div class="dve"></div></div>
   <div class="dvr"><h4>Admin Remarks</h4>${rem}</div></div></div>`;
 }
 function dvMore(){
@@ -2030,7 +2043,7 @@ function dvMore(){
 }
 async function dvDocs(keep){
   clearInterval(tick);DV_IO=null;
-  view(hdr(BACK,"","DV Documents")+`<main class="pg"><div class="dvh"><h2>Lab Assistant Geography DV Documents</h2><p>Important PDFs, document verification forms, and the latest administrative updates.</p></div><div id="dvroot"><div class="card cs"><small>लोड हो रहा है…</small></div></div></main>`,"",false,seeMore);
+  view(hdr(BACK,"","CET Paper & Solution")+`<main class="pg"><div class="dvh"><h2>All CET Paper &amp; Solution — All Set</h2><p>सभी CET के Question Paper और उनके Solution की PDF — देखें, Download करें और दोस्तों को Share करें।</p></div><div id="dvroot"><div class="card cs"><small>लोड हो रहा है…</small></div></div></main>`,"",false,home);
   if(!(keep===true&&DVS.ok)){
     try{
       const H={headers:{apikey:SM_KEY,Authorization:"Bearer "+SM_KEY}},B=SM_BASE+"/rest/v1/";
@@ -2054,20 +2067,48 @@ async function dvDocs(keep){
 }
 async function dvDl(i,b){
   const d=DVS.docs[i];if(!d)return;
-  const e=b.parentNode.querySelector(".dve"),t=b.textContent;
+  const e=b.closest(".dvw").querySelector(".dve"),t=b.textContent;
   e.textContent="";b.disabled=true;b.textContent="Preparing…";
   try{
     const r=await fetch(dvFileUrl(d));if(!r.ok)throw new Error("HTTP "+r.status);
     const bl=await r.blob(),u=URL.createObjectURL(new Blob([bl],{type:"application/pdf"}));
     const a=document.createElement("a");a.href=u;a.download=dvFname(d);document.body.appendChild(a);a.click();a.remove();
     setTimeout(()=>URL.revokeObjectURL(u),30000);
-  }catch(x){e.textContent="Download नहीं हो पाया। इंटरनेट जाँचकर दोबारा कोशिश करें।"}
+  }catch(x){
+    /* fetch (CORS) fail ho to seedha link se download try karo */
+    try{const u2=dvFileUrl(d),a=document.createElement("a");a.href=u2+(u2.indexOf("?")<0?"?":"&")+"dl="+encodeURIComponent(dvFname(d));a.target="_blank";a.rel="noopener";a.download=dvFname(d);document.body.appendChild(a);a.click();a.remove()}
+    catch(y){e.textContent="Download नहीं हो पाया। इंटरनेट जाँचकर दोबारा कोशिश करें।"}
+  }
   b.disabled=false;b.textContent=t;
+}
+/* ---- Share: Copy Link / WhatsApp / Telegram / More ---- */
+const DV_BRAND="Jakhar Academy";
+function dvShareText(d){return "📚 "+String(d.title||"CET Paper")+"\n"+DV_BRAND+" · All CET Paper & Solution\n\n⬇ PDF देखें / Download करें:"}
+function dvShareClose(){const o=document.getElementById("shso");if(o)o.remove()}
+async function dvCopy(t){
+  try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(t);return true}}catch(e){}
+  try{const a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.cssText="position:fixed;left:-9999px;top:0";document.body.appendChild(a);a.select();a.setSelectionRange(0,t.length);const ok=document.execCommand("copy");a.remove();return ok}catch(e){return false}
+}
+function dvShare(i){
+  const d=DVS.docs[i];if(!d)return;
+  const url=dvFileUrl(d),text=dvShareText(d);
+  dvShareClose();
+  const o=document.createElement("div");o.id="shso";o.className="shso";
+  o.innerHTML=`<div class="shsb" role="dialog" aria-label="Share"><div class="shsh"><b>Share करें</b><button class="shsx" aria-label="Close">✕</button></div><div class="shst">${dvE(d.title)}</div><div class="shsl">${dvE(url)}</div><div class="shsg"><button data-a="copy"><i>🔗</i>Copy Link</button><button data-a="wa"><i>💬</i>WhatsApp</button><button data-a="tg"><i>✈️</i>Telegram</button>${navigator.share?'<button data-a="more"><i>⋯</i>More</button>':""}</div></div>`;
+  o.addEventListener("click",async e=>{
+    if(e.target===o||e.target.closest(".shsx"))return dvShareClose();
+    const b=e.target.closest("button[data-a]");if(!b)return;const a=b.dataset.a;
+    if(a==="copy"){const ok=await dvCopy(url);dvShareClose();toast(ok?"लिंक कॉपी हो गया ✔":"कॉपी नहीं हुआ — लिंक दबाकर कॉपी करें")}
+    else if(a==="wa"){dvShareClose();window.open("https://wa.me/?text="+encodeURIComponent(text+"\n"+url),"_blank","noopener")}
+    else if(a==="tg"){dvShareClose();window.open("https://t.me/share/url?url="+encodeURIComponent(url)+"&text="+encodeURIComponent(text),"_blank","noopener")}
+    else if(a==="more"){dvShareClose();try{await navigator.share({title:String(d.title||"CET Paper"),text:text,url:url})}catch(x){}}
+  });
+  document.body.appendChild(o);
 }
 async function dvView(i){
   const d=DVS.docs[i];if(!d)return;clearInterval(tick);
   const url=dvFileUrl(d);
-  view(hdr(BACK,"","DV Documents")+`<main class="pg"><div class="card"><div class="dvt2" style="cursor:default">${i+1}. ${dvE(d.title)}</div><div><button class="btn dvd" onclick="dvDl(${i},this)">⬇ Download PDF</button><div class="dve"></div></div></div><div id="dvpages"><div class="card cs"><small>PDF लोड हो रही है…</small></div></div></main>`,"",false,()=>dvDocs(true));
+  view(hdr(BACK,"","CET Paper & Solution")+`<main class="pg"><div class="card"><div class="dvt2" style="cursor:default">${i+1}. ${dvE(d.title)}</div><div class="dvw"><div class="dvab"><button class="btn dvd" onclick="dvDl(${i},this)">⬇ Download PDF</button><button class="btn ghost dvshr" onclick="dvShare(${i})">🔗 Share</button></div><div class="dve"></div></div></div><div id="dvpages"><div class="card cs"><small>PDF लोड हो रही है…</small></div></div></main>`,"",false,()=>dvDocs(true));
   const fail=()=>{const bx=document.getElementById("dvpages");if(bx)bx.innerHTML=`<div class="card cs"><p>PDF यहाँ नहीं दिख पाई।</p><a class="btn" style="display:block;text-decoration:none;text-align:center" href="${dvE(url)}" target="_blank" rel="noopener">नए टैब में खोलें ↗</a></div>`};
   return pdfPages(url,"dvpages",fail);
 }
@@ -2076,7 +2117,7 @@ async function dvView(i){
 function seeMore(){
   clearInterval(tick);
   view(hdr(BACK,"","See More")+`<main class="pg"><div class="sqg">
-  ${SQ({c:"#0f766e",i:"📑",t:"Lab Assistant Geography DV Documents",s:"PDF · Forms · Updates",on:"dvDocs()"})}
+  ${SQ({c:"#be123c",i:"📊",t:"Rank Analysis करें",s:"Lab Assistant · रैंक व कटऑफ़",nk:"rank",on:"location.href='rank-analyzer.html'"})}
   ${SQ({c:"#0891b2",i:"🗂️",t:"PYQ Full Paper",s:"पिछले साल के पूरे पेपर · Test · PDF",on:"ppHome()",nbh:ppNbHtml("#0891b2")})}
   ${SQ({c:"#1457d9",i:"🎓",t:"Courses",s:"अपनी तैयारी के लिए Courses",b:"Coming Soon",soon:1,on:"smSoon('Courses')"})}
   ${SQ({c:"#e8590c",i:"🧭",t:"Prepare According to Your Exam",s:"अपनी परीक्षा के अनुसार तैयारी",b:EXAMS.length+" परीक्षाएँ",on:"examList()"})}
@@ -4173,7 +4214,7 @@ function retestResult(){
    Seen-based (jkx_seen_v1) logic hata diya; ab sirf created_at / addedOn dekhta hai. Din badalne ho to NB_D me badlo. */
 const NB_D={card:30,chap:30,test:30};
 /* Static cards ki date (YYYY-MM-DD). Naya static card jodo to yahan uski date likho */
-const NB_ADDED={rank:"2026-10-24",community:"2026-11-01"};
+const NB_ADDED={rank:"2026-10-24",community:"2026-11-01",cet:"2026-12-05"};
 const nbIs=(ts,d)=>{const t=typeof ts==="number"?ts:Date.parse(ts||"");return !isNaN(t)&&Date.now()-t<=d*864e5};
 /* DB questions se: subject card kab bana (sabse purana question) aur chapter kab bana */
 let NMV=0,_nm=null,_nmK="";
