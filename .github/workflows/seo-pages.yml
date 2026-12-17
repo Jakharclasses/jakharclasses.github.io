@@ -1,0 +1,39 @@
+name: SEO पेज अपने-आप बनाओ
+
+on:
+  schedule:
+    - cron: "30 21 * * *"        # रोज़ सुबह ~3:00 बजे (भारत)
+  workflow_dispatch:              # Actions टैब से "Run workflow" दबाकर हाथ से भी चला सकते हैं
+  push:
+    paths:
+      - "index.html"              # ऐप का डिज़ाइन बदले तो पेज भी नए बनें
+      - ".github/seo.js"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: seo-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: प्रश्न खींचो और पेज बनाओ
+        run: node .github/seo.js index.html --fetch --out=.
+      - name: बदलाव हों तभी कमिट करो
+        run: |
+          git config user.name  "seo-bot"
+          git config user.email "seo-bot@users.noreply.github.com"
+          git add p
+          if git diff --cached --quiet; then
+            echo "कोई बदलाव नहीं"
+          else
+            git commit -m "SEO पेज अपडेट"
+            git push
+          fi
