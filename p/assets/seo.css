@@ -1,0 +1,15 @@
+
+/* सिर्फ़ स्टैटिक पेजों के लिए छोटे जोड़ — बाकी सब ऐप का अपना CSS है */
+a.row,a.btn{text-decoration:none}
+a.row{color:inherit}
+.btn.seo-cta{display:block;text-align:center;margin:0 0 12px}
+.nav .btn{text-align:center;text-decoration:none}
+.seo-h2{margin:6px 2px 4px;font-size:18px;line-height:1.4}
+.seo-crumb{margin:0 2px 8px;font-size:12.5px;line-height:1.7}
+.seo-crumb a{color:var(--main);text-decoration:none}
+article.card .crumb{margin-bottom:2px}
+.seo-pager{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:14px 0}
+.seo-pager a,.seo-pager span{min-width:36px;height:36px;display:grid;place-items:center;border-radius:10px;border:2px solid var(--line);background:#fff;color:var(--main);font-weight:700;text-decoration:none}
+.seo-pager .on{background:var(--main);border-color:var(--main);color:#fff}
+.seo-more{text-align:center;margin:14px 0}.seo-more a{color:var(--main);font-weight:700;text-decoration:none}
+.seo-foot{text-align:center;color:var(--mute);font-size:13px;padding:6px 12px 28px}.seo-foot a{color:var(--main);text-decoration:none}
