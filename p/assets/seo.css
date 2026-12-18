@@ -1,15 +1,58 @@
 
-/* सिर्फ़ स्टैटिक पेजों के लिए छोटे जोड़ — बाकी सब ऐप का अपना CSS है */
+/* सिर्फ़ स्टैटिक पेजों के लिए जोड़ — बाकी सब ऐप का अपना CSS है */
 a.row,a.btn{text-decoration:none}
 a.row{color:inherit}
-.btn.seo-cta{display:block;text-align:center;margin:0 0 12px}
+[hidden]{display:none!important}
+.btn.sx-line{background:transparent;color:#fff;border:2px solid #fff;text-align:center}
 .nav .btn{text-align:center;text-decoration:none}
 .seo-h2{margin:6px 2px 4px;font-size:18px;line-height:1.4}
+.seo-h3{margin:22px 2px 10px;font-size:16px}
 .seo-crumb{margin:0 2px 8px;font-size:12.5px;line-height:1.7}
 .seo-crumb a{color:var(--main);text-decoration:none}
 article.card .crumb{margin-bottom:2px}
-.seo-pager{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:14px 0}
-.seo-pager a,.seo-pager span{min-width:36px;height:36px;display:grid;place-items:center;border-radius:10px;border:2px solid var(--line);background:#fff;color:var(--main);font-weight:700;text-decoration:none}
-.seo-pager .on{background:var(--main);border-color:var(--main);color:#fff}
+article.card .exp{margin-top:10px}
+.sx-promo{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#0b3a8c,#1457d9);color:#fff;border-radius:18px;padding:13px 14px;margin:0 0 14px;box-shadow:0 6px 16px rgba(20,87,217,.25);text-decoration:none}
+.sx-promo .sx-pi{flex:none;font-size:28px}
+.sx-promo .sx-pt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.35}
+.sx-promo .sx-pt b{font-size:15px}
+.sx-promo .sx-pt small{opacity:.85;font-size:12px}
+.sx-promo .sx-pb{flex:none;background:#fff;color:var(--main);font-weight:800;font-size:13px;padding:8px 12px;border-radius:12px;white-space:nowrap}
+.sx-promo.sx-big{display:block;padding:18px 16px;margin:20px 0}
+.sx-promo.sx-big h3{margin:0 0 8px;font-size:18px;color:#fff}
+.sx-promo.sx-big p{margin:0 0 12px;font-size:14px}
+.sx-promo.sx-big ul{margin:0 0 14px;padding:0;list-style:none;display:grid;gap:6px;font-size:14px}
+.sx-promo.sx-big .btn{display:block;background:#fff;color:var(--main);text-align:center;text-decoration:none}
+.sx-promo.sx-big .nav{margin-top:0}
+.sx-promo.sx-big .nav .btn.sx-line{background:transparent;color:#fff}
+.seo-score{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 8px}
+.seo-score span{text-align:center;background:#fff;border:2px solid var(--line);border-radius:12px;padding:7px 2px;font-size:12px;font-weight:700;line-height:1.4}
+.seo-score b{display:block;font-size:17px;color:var(--navy)}
+.seo-bar{height:8px;border-radius:8px;background:#dbe6f7;overflow:hidden;margin:0 0 6px}
+.seo-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#16a34a,#22c55e);border-radius:8px;transition:width .3s}
+.seo-note{margin:0 2px 12px;font-size:12px;color:var(--mute)}
+.seo-note button{border:0;background:none;color:var(--main);font-weight:700;font-size:12px;font-family:inherit;cursor:pointer;padding:0}
+.seo-reveal{display:block;margin:6px auto 2px;border:2px dashed var(--main);background:#fff;color:var(--main);font-weight:700;font-size:13.5px;border-radius:20px;padding:7px 16px;cursor:pointer;font-family:inherit}
+article.card.done .seo-reveal{display:none}
+.seo-pagebox{margin:18px 0 6px;text-align:center}
+.seo-pgcap{font-size:13px;color:var(--mute);font-weight:700;margin-bottom:8px}
+.seo-pager{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}
+.seo-pager a,.seo-pager .sx-on,.seo-pager .sx-pn{min-width:40px;height:40px;padding:0 6px;box-sizing:border-box;display:grid;place-items:center;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--main);font-weight:800;font-size:15px;text-decoration:none}
+.seo-pager .sx-on{background:var(--main);border-color:var(--main);color:#fff;box-shadow:0 4px 10px rgba(20,87,217,.3)}
+.seo-pager .sx-pn{font-size:22px;line-height:1}
+.seo-pager .sx-off{opacity:.35}
+.seo-pager .sx-gap{color:var(--mute);font-weight:800;padding:0 2px}
+.seo-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
+.seo-chips a{background:#fff;border:2px solid var(--line);border-radius:20px;padding:7px 12px;font-size:13px;font-weight:700;color:var(--ink);text-decoration:none}
+.seo-chips a.sx-on{background:var(--main);border-color:var(--main);color:#fff}
+.seo-share{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:18px 0 4px;font-size:14px}
+.seo-share b{flex:1 1 100%}
+.seo-share a{flex:1;text-align:center;background:#fff;border:2px solid var(--line);border-radius:12px;padding:9px 6px;font-weight:700;color:var(--ink);text-decoration:none}
 .seo-more{text-align:center;margin:14px 0}.seo-more a{color:var(--main);font-weight:700;text-decoration:none}
-.seo-foot{text-align:center;color:var(--mute);font-size:13px;padding:6px 12px 28px}.seo-foot a{color:var(--main);text-decoration:none}
+.seo-foot{margin-top:28px;background:linear-gradient(135deg,#0b3a8c,#1457d9);color:#fff;border-radius:24px 24px 0 0;padding:24px 18px calc(22px + env(safe-area-inset-bottom,0px));text-align:center}
+.seo-foot .sx-fb{font-size:22px;font-weight:800;letter-spacing:3px}
+.seo-foot .sx-ft{margin:4px 0 14px;opacity:.9;font-size:13.5px;line-height:1.5}
+.seo-foot .sx-fs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}
+.seo-foot .sx-fs a{background:rgba(255,255,255,.16);color:#fff;border-radius:20px;padding:8px 14px;font-weight:700;font-size:13.5px;text-decoration:none}
+.seo-foot .sx-fl{display:flex;gap:18px;justify-content:center;margin-bottom:12px;font-size:13.5px}
+.seo-foot .sx-fl a{color:#fff;opacity:.9;text-decoration:underline}
+.seo-foot .sx-fc{font-size:12px;opacity:.75}
