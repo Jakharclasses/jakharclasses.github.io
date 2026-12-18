@@ -9,7 +9,7 @@
       --fetch                                  (प्रश्न Supabase से खींचो; पता/चाबी index.html से)
       --base=https://jakharclasses.github.io   (साइट का पता)
       --out=site                               (आउटपुट फ़ोल्डर)
-      --per=40                                 (एक पेज पर कितने प्रश्न)
+      --per=15                                 (एक पेज पर कितने प्रश्न)
       --min=5                                  (इससे कम प्रश्न वाला पेज noindex + sitemap से बाहर)
 
   यह स्क्रिप्ट index.html से खुद ये चीज़ें निकालती है, इसलिए डिज़ाइन हमेशा ऐप जैसा रहता है:
@@ -27,7 +27,7 @@ const opt = Object.fromEntries(args.filter(a => a.startsWith("--")).map(a => { c
 const HTML_FILE = pos[0] || "index.html", JSON_FILE = pos[1] || "questions.json";
 const BASE = String(opt.base || "https://jakharclasses.github.io").replace(/\/+$/, "");
 const OUT = opt.out || "site";
-const PER = +opt.per || 40, MIN = +opt.min || 5;
+const PER = +opt.per || 15, MIN = +opt.min || 5;
 const SITE = "Jakhar Academy";
 
 const src = fs.readFileSync(HTML_FILE, "utf8");
@@ -38,7 +38,7 @@ async function getData() {
   const SB = process.env.SUPABASE_URL || (m && m[1]), KEY = process.env.SUPABASE_KEY || (m && m[2]);
   if (!SB || !KEY) throw new Error("index.html में SM_BASE / SM_KEY नहीं मिला");
   const MIN_ROWS = +process.env.MIN_ROWS || 1000, STEP = 1000;
-  const FIELDS = "id,subject,chapter,question,options,answer,explanation,exams,is_active,q_type,difficulty";
+  const FIELDS = "id,subject,chapter,question,options,answer,explanation,exams,is_active,created_at,q_type,difficulty";
   const H = { apikey: KEY, Authorization: "Bearer " + KEY, "Range-Unit": "items" };
   const all = [];
   for (let from = 0; ; from += STEP) {
@@ -72,6 +72,16 @@ const sIdx = src.indexOf("const SUBJECTS=");
 const sEnd = src.indexOf("\n];", sIdx);
 if (sIdx < 0 || sEnd < 0) throw new Error("SUBJECTS नहीं मिला");
 const SUBJECTS = vm.runInNewContext(src.slice(sIdx, sEnd + 3).replace("const SUBJECTS=", "(") .replace(/;?\s*$/, ")"));
+
+/* ---------- 2b) चैप्टर मर्ज का नक्शा (CHAPTER_ALIAS) और प्रश्नों का क्रम (sortList) — ऐप से ही ---------- */
+const aI = src.indexOf("const CHAPTER_ALIAS="), aE = src.indexOf("\n", aI);
+const CHAPTER_ALIAS = aI < 0 ? {} : vm.runInNewContext("(" + src.slice(aI, aE).replace("const CHAPTER_ALIAS=", "").replace(/;\s*$/, "") + ")");
+const chAlias = c => CHAPTER_ALIAS[c] || c;
+const oA = src.indexOf("const examYear="), oB = src.indexOf("/* Part 2A", oA);
+if (oA < 0 || oB < 0) throw new Error("sortList कोड नहीं मिला");
+const sctx = {}; vm.createContext(sctx);
+vm.runInContext(src.slice(oA, oB) + "\nthis.sortList=sortList;", sctx);
+const sortList = sctx.sortList;
 
 /* ---------- 3) fmtQ आदि: ऐप का वही कोड ---------- */
 const fA = src.indexOf("function pipeToTable");
@@ -146,7 +156,9 @@ const isMockOnly = q => Array.isArray(q.exams) && q.exams.indexOf("CET Mock Only
 const seenQ = new Set();
 const bucket = new Map();
 let skipped = { inactive: 0, unmatched: 0, mock: 0, dup: 0 };
-DATA.forEach(q => {
+const ordered = DATA.slice().sort((x, y) => String(x.created_at || "").localeCompare(String(y.created_at || "")) || String(x.id || "").localeCompare(String(y.id || "")));   /* ऐप की sync जैसा: created_at, फिर id */
+ordered.forEach(q0 => {
+  const q = Object.assign({}, q0, { chapter: chAlias(q0.chapter), exams: Array.isArray(q0.exams) ? q0.exams : [] });
   if (q.is_active === false) { skipped.inactive++; return; }
   if (!okKey.has(q.subject + "\u0001" + q.chapter)) { skipped.unmatched++; return; }
   if (isMockOnly(q)) { skipped.mock++; return; }
@@ -157,6 +169,7 @@ DATA.forEach(q => {
   if (!bucket.has(k)) bucket.set(k, []);
   bucket.get(k).push(q);
 });
+for (const [k, list] of bucket) bucket.set(k, sortList(list, "new"));   /* ऐप का डिफ़ॉल्ट क्रम: नई परीक्षा ऊपर, एक परीक्षा के प्रश्न साथ-साथ */
 
 /* ---------- संरचना ---------- */
 const subjects = [];
@@ -179,12 +192,94 @@ SUBJECTS.forEach(s => {
   if (chapters.length) subjects.push({ name: s.name, slug, icon: s.icon, color: s.color, chapters, total: chapters.reduce((a, c) => a + c.qs.length, 0) });
 });
 
+/* ---------- ब्रांडिंग / संपर्क (ऐप के CONTACT से, बदलना हो तो यहीं) ---------- */
+const cm = src.match(/const CONTACT=\{yt:"([^"]*)",tg:"([^"]*)",mail:"([^"]*)"\}/);
+const CONTACT = cm ? { yt: cm[1], tg: cm[2], mail: cm[3] } : {};
+const YEAR = new Date().getFullYear();
+const TAGLINE = "प्रतियोगी परीक्षाओं की मुफ़्त तैयारी — चैप्टर वाइज़ प्रश्न, टेस्ट व व्याख्या";
+const APP = "/#home";
+
+/* ---------- पेज के छोटे JavaScript (इंस्टॉल बैनर + उत्तर खोलना) ---------- */
+const INSTALL_JS = String.raw`(function(){
+try{if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})})}catch(e){}
+var KEY="jk_inst_later",DAY=864e5,deferred=null,bn=null,shown=false;
+var ua=navigator.userAgent||"";
+var standalone=function(){try{return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}catch(e){return false}};
+var isIOS=/iPad|iPhone|iPod/.test(ua)&&!window.MSStream,isAnd=/Android/i.test(ua);
+var inApp=/FBAN|FBAV|Instagram|Line\/|; wv\)|YouTube|GSA\/|Twitter|Snapchat|WhatsApp|Telegram/i.test(ua)||(isAnd&&/Version\/[\d.]+ Chrome/.test(ua));
+var iosSafari=isIOS&&/Safari/.test(ua)&&!/CriOS|FxiOS|EdgiOS|FBAN|FBAV|Instagram/.test(ua);
+function cooling(){try{var t=+localStorage.getItem(KEY)||0;return t&&Date.now()-t<7*DAY}catch(e){return false}}
+function later(){try{localStorage.setItem(KEY,String(Date.now()))}catch(e){}}
+function hide(){if(!bn)return;bn.style.transform="translateY(-120%)";var b=bn;bn=null;setTimeout(function(){b.remove()},350)}
+function mode(){if(deferred)return"native";if(isIOS)return iosSafari?"ios":"";if(isAnd&&inApp)return"inapp";return""}
+function show(){
+  if(shown||standalone()||cooling())return;
+  var m=mode();if(!m)return;shown=true;
+  var msg,btn="";
+  if(m==="native"){msg="बेहतर प्रैक्टिस के लिए ऐप Install करें";btn='<button id="jkiI" style="background:#fff;color:#1457d9;border:0;font-weight:800;padding:11px 18px;border-radius:12px;font-size:15px">Install</button>'}
+  else if(m==="ios"){msg="Install के लिए Share (⬆️) → \u201cAdd to Home Screen\u201d दबाएँ"}
+  else{msg="ऐप Install करने के लिए ऊपर ⋮ → \u201cChrome में खोलें\u201d चुनें"}
+  bn=document.createElement("div");bn.setAttribute("role","dialog");
+  bn.style.cssText="position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:99999;background:linear-gradient(135deg,#0b3a8c,#1457d9);color:#fff;border-radius:20px;padding:16px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 24px rgba(0,0,0,.35);transform:translateY(-120%);transition:transform .35s ease;font-family:inherit;max-width:500px;margin:0 auto";
+  bn.innerHTML='<span style="font-size:32px">📲</span><span style="flex:1;font-size:15px;font-weight:800;line-height:1.4">'+msg+'</span>'+btn+'<button id="jkiL" style="background:rgba(255,255,255,.2);color:#fff;border:0;padding:10px 12px;border-radius:12px;font-size:13.5px">बाद में</button>';
+  document.body.appendChild(bn);
+  requestAnimationFrame(function(){requestAnimationFrame(function(){if(bn)bn.style.transform="translateY(0)"})});
+  var L=document.getElementById("jkiL");if(L)L.onclick=function(){later();hide()};
+  var I=document.getElementById("jkiI");
+  if(I)I.onclick=function(){var d=deferred;if(!d){hide();return}deferred=null;hide();try{d.prompt();d.userChoice.then(function(c){if(!c||c.outcome!=="accepted")later()}).catch(function(){})}catch(e){}};
+}
+addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferred=e;setTimeout(show,1200)});
+addEventListener("appinstalled",function(){deferred=null;hide();try{localStorage.setItem(KEY,String(Date.now()+3650*DAY))}catch(e){}});
+setTimeout(show,2500);
+})();`;
+
+const QUIZ_JS = String.raw`(function(){
+var sc=document.getElementById("seoScore");if(!sc)return;
+var K="jkp1:"+sc.getAttribute("data-k"),ids=sc.getAttribute("data-ids").split(","),total=ids.length;
+var cards=[].slice.call(document.querySelectorAll("article.card[data-id]"));
+var store={};try{store=JSON.parse(localStorage.getItem(K)||"{}")||{}}catch(e){store={}}
+function save(){try{localStorage.setItem(K,JSON.stringify(store))}catch(e){}}
+function $(i){return document.getElementById(i)}
+function put(i,v){var e=$(i);if(e)e.textContent=v}
+function paint(card,v){
+  card.classList.add("done");
+  var a=+card.getAttribute("data-a"),pick=v.length>1?+v.slice(1):-1,opts=card.querySelectorAll(".opt");
+  for(var i=0;i<opts.length;i++){opts[i].disabled=true;if(i===a)opts[i].classList.add("correct");else if(i===pick)opts[i].classList.add("wrong")}
+  var e=card.querySelector(".exp");if(e)e.style.display="block";
+}
+function stats(list){var ok=0,bad=0,sk=0;for(var i=0;i<list.length;i++){var v=store[list[i]];if(!v)continue;var c=v.charAt(0);if(c==="c")ok++;else if(c==="w")bad++;else sk++}return{ok:ok,bad:bad,sk:sk}}
+function upd(){
+  var s=stats(ids),left=total-s.ok-s.bad-s.sk;
+  put("seoOk",s.ok);put("seoBad",s.bad);put("seoSkip",s.sk);put("seoLeft",left);
+  var b=$("seoBarI");if(b)b.style.width=Math.round((total-left)*100/total)+"%";
+  var pids=cards.map(function(c){return c.getAttribute("data-id")}),p=stats(pids);
+  if(p.ok+p.bad+p.sk>=pids.length){
+    put("seoResN",p.ok+" / "+pids.length);
+    put("seoResC","✅ "+s.ok+" सही · ❌ "+s.bad+" गलत · ⏭ "+s.sk+" छोड़े · ⏳ "+left+" बाकी (कुल "+total+")");
+    var r=$("seoRes");if(r)r.hidden=false;
+  }
+}
+cards.forEach(function(c){var v=store[c.getAttribute("data-id")];if(v)paint(c,v)});
+upd();
+document.addEventListener("click",function(ev){
+  var t=ev.target;if(!t.closest)return;
+  if(t.closest("#seoReset")){if(confirm("इस चैप्टर का पूरा हिसाब (सही/गलत/छोड़े) मिटाकर नए सिरे से शुरू करें?")){try{localStorage.removeItem(K)}catch(e){}location.reload()}return}
+  var c=t.closest("article.card[data-id]");if(!c||c.classList.contains("done"))return;
+  var o=t.closest(".opt"),pick=-1;
+  if(o){var list=c.querySelectorAll(".opt");for(var i=0;i<list.length;i++)if(list[i]===o)pick=i}
+  else if(!t.closest(".seo-reveal"))return;
+  var a=+c.getAttribute("data-a"),v=pick<0?"s":((pick===a?"c":"w")+pick);
+  store[c.getAttribute("data-id")]=v;save();paint(c,v);upd();
+});
+})();`;
+
 /* ---------- HTML ढाँचा ---------- */
 const BACK = href => `<a class="ib" href="${href}" aria-label="वापस"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11.5 5.5L5 12l6.5 6.5"/></svg></a>`;
 const url = p => BASE + p;
-const rel = (from, to) => to; /* सब लिंक root-relative (/p/...) */
 
-function shell({ title, desc, path: pth, h1, back, body, robots, prev, next, ld }) {
+const footerHtml = () => `<footer class="seo-foot"><div class="sx-fb">JAKHAR ACADEMY</div><p class="sx-ft">${esc(TAGLINE)}</p><div class="sx-fs">${CONTACT.yt ? `<a href="${esc(CONTACT.yt)}" target="_blank" rel="noopener">▶️ YouTube</a>` : ""}${CONTACT.tg ? `<a href="${esc(CONTACT.tg)}" target="_blank" rel="noopener">✈️ Telegram</a>` : ""}${CONTACT.mail ? `<a href="mailto:${esc(CONTACT.mail)}">✉️ Email</a>` : ""}</div><div class="sx-fl"><a href="/">होम / ऐप</a><a href="/p/">सभी विषय</a></div><div class="sx-fc">© ${YEAR} Jakhar Academy. सर्वाधिकार सुरक्षित (All rights reserved).</div></footer>`;
+
+function shell({ title, desc, path: pth, h1, back, body, robots, prev, next, ld, quiz }) {
   const canonical = url(pth);
   return `<!DOCTYPE html>
 <html lang="hi">
@@ -202,11 +297,13 @@ ${prev ? `<link rel="prev" href="${esc(url(prev))}">\n` : ""}${next ? `<link rel
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${esc(canonical)}">
-<meta property="og:image" content="${BASE}/icon-192.png">
+<meta property="og:image" content="${BASE}/icon-512.png">
+<link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="stylesheet" href="/p/assets/app.css">
 <link rel="stylesheet" href="/p/assets/seo.css">
+<noscript><style>.exp{display:block!important}.seo-reveal,.seo-prog{display:none!important}</style></noscript>
 ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>\n` : ""}</head>
 <body>
 <div class="wrap" id="app">
@@ -214,9 +311,10 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
 <main class="pg">
 ${body}
 </main>
-<footer class="seo-foot"><a href="/">${SITE}</a> · <a href="/p/">सभी विषय</a> · <a href="/#home">ऐप खोलें</a></footer>
+${footerHtml()}
 </div>
-</body>
+<script>${INSTALL_JS}</script>
+${quiz ? `<script>${QUIZ_JS}</script>\n` : ""}</body>
 </html>
 `;
 }
@@ -228,12 +326,50 @@ const ldBreadcrumb = items => ({
 });
 const row = o => `<a class="row" style="--c:${o.c}" href="${o.href}"><span class="ic">${o.i}</span><span class="tx"><b>${esc(o.t)}</b><small>${esc(o.s || "")}</small></span>${o.b ? `<span class="bg">${esc(o.b)}</span>` : ""}<i>›</i></a>`;
 
+/* प्रमोशन / ऐप तक लाने वाले हिस्से */
+const promoTop = t => `<a class="sx-promo" href="${APP}"><span class="sx-pi">📱</span><span class="sx-pt"><b>${esc(t)}</b><small>फ्री टेस्ट · टाइमर · व्याख्या — ऐप में</small></span><span class="sx-pb">खोलें ›</span></a>`;
+const promoBottom = () => `<section class="sx-promo sx-big"><h3>📱 Jakhar Academy ऐप में प्रैक्टिस करें</h3><ul><li>✔ चैप्टर वाइज़ फ्री टेस्ट</li><li>✔ टाइमर वाले टेस्ट व रिज़ल्ट</li><li>✔ हर प्रश्न की व्याख्या</li><li>✔ पिछले वर्षों के प्रश्न, परीक्षा-वार</li></ul><a class="btn" href="${APP}">ऐप में प्रैक्टिस शुरू करें</a></section>`;
+const chipsHtml = cur => `<h3 class="seo-h3">सभी विषय</h3><div class="seo-chips">${subjects.map(s => `<a class="${s.slug === cur ? "sx-on" : ""}" href="/p/${s.slug}/">${s.icon} ${esc(s.name)}</a>`).join("")}</div>`;
+const shareHtml = (title, pth) => { const u = encodeURIComponent(url(pth)), t = encodeURIComponent(title); return `<div class="seo-share"><b>📤 दोस्तों को शेयर करें</b><a href="https://wa.me/?text=${t}%0A${u}" target="_blank" rel="noopener">💬 WhatsApp</a><a href="https://t.me/share/url?url=${u}&amp;text=${t}" target="_blank" rel="noopener">✈️ Telegram</a></div>`; };
+let _pop = null;
+const popular = (excl) => {
+  if (!_pop) _pop = subjects.flatMap(S => S.chapters.map(C => ({ S, C }))).filter(x => x.C.qs.length >= MIN).sort((a, b) => b.C.qs.length - a.C.qs.length).slice(0, 10);
+  return _pop.filter(x => x.C !== excl).slice(0, 6);
+};
+const popularHtml = excl => `<h3 class="seo-h3">🔥 ज़्यादा प्रश्न वाले चैप्टर</h3><div class="list">${popular(excl).map(x => row({ c: x.S.color, i: x.S.icon, t: x.C.name, s: x.S.name, b: x.C.qs.length + " प्र.", href: `/p/${x.S.slug}/${x.C.slug}.html` })).join("")}</div>`;
+
+function pagerHtml(pg, pages, pathFor) {
+  if (pages < 2) return "";
+  const set = new Set([1, pages, pg - 1, pg, pg + 1]);
+  if (pg <= 3) [2, 3, 4].forEach(x => set.add(x));
+  if (pg >= pages - 2) [pages - 1, pages - 2, pages - 3].forEach(x => set.add(x));
+  const list = [...set].filter(x => x >= 1 && x <= pages).sort((a, b) => a - b);
+  let out = "", prev = 0;
+  for (const p of list) {
+    if (p - prev > 1) out += `<span class="sx-gap">…</span>`;
+    out += p === pg ? `<span class="sx-on" aria-current="page">${p}</span>` : `<a href="${pathFor(p)}" aria-label="पेज ${p}">${p}</a>`;
+    prev = p;
+  }
+  const pv = pg > 1 ? `<a class="sx-pn" href="${pathFor(pg - 1)}" aria-label="पिछला पेज">‹</a>` : `<span class="sx-pn sx-off">‹</span>`;
+  const nx = pg < pages ? `<a class="sx-pn" href="${pathFor(pg + 1)}" aria-label="अगला पेज">›</a>` : `<span class="sx-pn sx-off">›</span>`;
+  return `<div class="seo-pagebox"><div class="seo-pgcap">पेज ${pg} / ${pages}</div><nav class="seo-pager" aria-label="पेज नंबर">${pv}${out}${nx}</nav></div>`;
+}
+
+const hashStr = t => { let h = 5381; for (const c of String(t)) h = ((h << 5) + h + c.charCodeAt(0)) >>> 0; return h.toString(36); };
+const shortId = q => String(q.id || "").replace(/[^0-9a-zA-Z]/g, "").slice(0, 8) || ("h" + hashStr(q.question));
 function qCard(q, n) {
   const ans = Number.isInteger(q.answer) ? q.answer : 0;
   const tags = (q.exams || []).filter(e => e && e !== "Authentic Practice").map(e => `<span class="tag" style="background:${colorFor(e)}">${esc(e)}</span>`).join("");
-  const opts = (q.options || []).map((o, i) => `<div class="opt${i === ans ? " correct" : ""}"><span class="l">${"ABCD"[i]}</span><span class="t">${safe(fmtQ(o, 1))}</span><span class="r"></span></div>`).join("");
-  const exp = `<div class="exp" style="display:block"><div class="exh"><h4>सही उत्तर</h4></div><div class="exr"><b>${"ABCD"[ans]}. ${safe(fmtQ((q.options || [])[ans], 1))}</b></div>${q.explanation && String(q.explanation).trim() ? `<p>${safe(fmtQ(q.explanation, 1))}</p>` : ""}</div>`;
-  return `<article class="card" id="q${n}"><div class="crumb">प्रश्न ${n}</div><p class="q">${safe(fmtQ(q.question))}</p>${tags ? `<div class="tags">${tags}</div>` : ""}${opts}${exp}</article>`;
+  const opts = (q.options || []).map((o, i) => `<button type="button" class="opt"><span class="l">${"ABCD"[i]}</span><span class="t">${safe(fmtQ(o, 1))}</span><span class="r"></span></button>`).join("");
+  const exp = `<div class="exp"><div class="exh"><h4>सही उत्तर</h4></div><div class="exr"><b>${"ABCD"[ans]}. ${safe(fmtQ((q.options || [])[ans], 1))}</b></div>${q.explanation && String(q.explanation).trim() ? `<p>${safe(fmtQ(q.explanation, 1))}</p>` : ""}</div>`;
+  return `<article class="card" id="q${n}" data-a="${ans}" data-id="${shortId(q)}"><div class="crumb">प्रश्न ${n}</div><p class="q">${safe(fmtQ(q.question))}</p>${tags ? `<div class="tags">${tags}</div>` : ""}${opts}<button type="button" class="seo-reveal">👁 उत्तर देखें</button>${exp}</article>`;
+}
+
+function chunk(qs) {
+  const out = [];
+  for (let i = 0; i < qs.length; i += PER) out.push(qs.slice(i, i + PER));
+  if (out.length > 1 && out[out.length - 1].length < Math.ceil(PER / 3)) { const l = out.pop(); out[out.length - 1] = out[out.length - 1].concat(l); }
+  return out;
 }
 
 const files = new Map();
@@ -243,37 +379,43 @@ const put = (p, content) => { if (files.has(p)) throw new Error("duplicate file 
 /* ---------- चैप्टर पेज ---------- */
 subjects.forEach(S => {
   S.chapters.forEach((C, ci) => {
-    const pages = Math.max(1, Math.ceil(C.qs.length / PER));
+    const parts = chunk(C.qs), pages = parts.length;
+    const idList = C.qs.map(shortId).join(",");
     const thin = C.qs.length < MIN;
     const pathFor = pg => `/p/${S.slug}/${C.slug}${pg > 1 ? "-" + pg : ""}.html`;
+    let start = 0;
     for (let pg = 1; pg <= pages; pg++) {
-      const slice = C.qs.slice((pg - 1) * PER, pg * PER);
-      const start = (pg - 1) * PER;
+      const slice = parts[pg - 1];
       const ttlBase = `${C.name} – ${S.name} MCQ प्रश्न उत्तर`;
-      const title = `${ttlBase}${pages > 1 ? ` (भाग ${pg})` : ""} | ${SITE}`;
-      const desc = clip(`${C.name} (${S.name}) के ${C.qs.length} महत्त्वपूर्ण MCQ प्रश्न-उत्तर सही उत्तर और व्याख्या के साथ। परीक्षा-वार टैग सहित पिछले वर्षों के प्रश्न, मुफ़्त प्रैक्टिस और टेस्ट।${pages > 1 ? ` भाग ${pg}/${pages}।` : ""}`, 160);
+      const title = `${ttlBase}${pages > 1 ? ` (पेज ${pg})` : ""} | ${SITE}`;
+      const desc = clip(`${C.name} (${S.name}) के ${C.qs.length} महत्त्वपूर्ण MCQ प्रश्न-उत्तर सही उत्तर और व्याख्या के साथ। परीक्षा-वार टैग सहित पिछले वर्षों के प्रश्न, मुफ़्त प्रैक्टिस और टेस्ट।${pages > 1 ? ` पेज ${pg}/${pages}।` : ""}`, 160);
       const bc = [["होम", "/p/"], [S.name, `/p/${S.slug}/`], [C.name, pathFor(1)]];
-      const sib = S.chapters.filter((_, i) => i !== ci).slice(Math.max(0, ci - 3), ci + 4);
       const related = S.chapters.filter(x => x !== C).slice(Math.max(0, ci - 3), ci + 4);
-      const pager = pages > 1 ? `<div class="seo-pager">${Array.from({ length: pages }, (_, i) => i + 1).map(p => p === pg ? `<span class="on">${p}</span>` : `<a href="${pathFor(p)}">${p}</a>`).join("")}</div>` : "";
       const nav = pages > 1 ? `<div class="nav">${pg > 1 ? `<a class="btn ghost" href="${pathFor(pg - 1)}">← पिछले प्रश्न</a>` : ""}${pg < pages ? `<a class="btn" href="${pathFor(pg + 1)}">अगले प्रश्न →</a>` : ""}</div>` : "";
+      const nextBtn = pg < pages ? `<a class="btn sx-line" href="${pathFor(pg + 1)}">अगला पेज →</a>` : "";
       const body = `${crumbs(bc)}
 <h2 class="seo-h2">${esc(C.name)} — ${esc(S.name)}</h2>
-<p class="sub">कुल ${C.qs.length} प्रश्न${pages > 1 ? ` · भाग ${pg}/${pages} (प्रश्न ${start + 1}–${start + slice.length})` : ""} · सही उत्तर हरे रंग में</p>
-<a class="btn seo-cta" href="/#home">📝 इस चैप्टर का टेस्ट ऐप में दें</a>
+<p class="sub">कुल ${C.qs.length} प्रश्न${pages > 1 ? ` · पेज ${pg}/${pages} (प्रश्न ${start + 1}–${start + slice.length})` : ""} · विकल्प पर टैप करें, सही उत्तर व व्याख्या खुल जाएगी</p>
+${promoTop("इस चैप्टर का फ्री टेस्ट ऐप में दें")}
+<div class="seo-prog"><div class="seo-score" id="seoScore" data-k="${S.slug}/${C.slug}" data-ids="${idList}"><span>✅ सही <b id="seoOk">0</b></span><span>❌ गलत <b id="seoBad">0</b></span><span>⏭ छोड़े <b id="seoSkip">0</b></span><span>⏳ बाकी <b id="seoLeft">${C.qs.length}</b></span></div><div class="seo-bar"><i id="seoBarI"></i></div><p class="seo-note">पूरे चैप्टर के ${C.qs.length} प्रश्नों का हिसाब (सभी पेज मिलाकर) · <button type="button" id="seoReset">🔄 रीसेट</button></p></div>
 ${slice.map((q, i) => qCard(q, start + i + 1)).join("\n")}
-${pager}${nav}
-<a class="btn seo-cta" href="/#home">📝 ऐप में प्रैक्टिस व टेस्ट शुरू करें</a>
-<h3>${esc(S.name)} के अन्य चैप्टर</h3>
+<section class="sx-promo sx-big seo-res" id="seoRes" hidden><h3>🎯 इस पेज का स्कोर: <b id="seoResN"></b></h3><p>पूरे चैप्टर में अब तक: <span id="seoResC"></span></p><div class="nav"><a class="btn" href="${APP}">ऐप में टेस्ट दें</a>${nextBtn}</div></section>
+${nav}${pagerHtml(pg, pages, pathFor)}
+${promoBottom()}
+${shareHtml(title, pathFor(pg))}
+<h3 class="seo-h3">${esc(S.name)} के अन्य चैप्टर</h3>
 <div class="list">${related.map(x => row({ c: S.color, i: x.order, t: x.name, s: "MCQ प्रश्न उत्तर", b: x.qs.length + " प्र.", href: `/p/${S.slug}/${x.slug}.html` })).join("")}</div>
-<p class="seo-more"><a href="/p/${S.slug}/">${esc(S.name)} के सभी चैप्टर देखें →</a></p>`;
+<p class="seo-more"><a href="/p/${S.slug}/">${esc(S.name)} के सभी चैप्टर देखें →</a></p>
+${popularHtml(C)}
+${chipsHtml(S.slug)}`;
       const ld = [ldBreadcrumb(bc), { "@context": "https://schema.org", "@type": "WebPage", name: ttlBase, inLanguage: "hi", url: url(pathFor(pg)), isPartOf: { "@type": "WebSite", name: SITE, url: BASE + "/" } }];
       put(pathFor(pg).slice(1), shell({
-        title, desc, path: pathFor(pg), h1: esc(C.name), back: `/p/${S.slug}/`, body, ld,
+        title, desc, path: pathFor(pg), h1: esc(C.name), back: `/p/${S.slug}/`, body, ld, quiz: true,
         robots: thin ? "noindex,follow" : undefined,
         prev: pg > 1 ? pathFor(pg - 1) : null, next: pg < pages ? pathFor(pg + 1) : null
       }));
       if (!thin) sitemap.push(pathFor(pg));
+      start += slice.length;
     }
   });
 });
@@ -286,9 +428,12 @@ subjects.forEach(S => {
   const desc = clip(`${S.name} के ${S.chapters.length} चैप्टर और ${S.total} MCQ प्रश्न-उत्तर व्याख्या सहित। RPSC, RSSB, REET, पटवारी जैसी राजस्थान की परीक्षाओं की तैयारी के लिए मुफ़्त चैप्टर वाइज़ प्रैक्टिस।`, 160);
   const body = `${crumbs(bc)}
 <h2 class="seo-h2">${S.icon} ${esc(S.name)}</h2>
-<p class="sub">${S.chapters.length} चैप्टर · ${S.total} प्रश्न। चैप्टर चुनें और सही उत्तर व व्याख्या पढ़ें।</p>
-<a class="btn seo-cta" href="/#home">📝 ऐप में टेस्ट दें</a>
-<div class="list">${S.chapters.map(x => row({ c: S.color, i: x.order, t: x.name, s: "MCQ प्रश्न उत्तर", b: x.qs.length + " प्र.", href: `/p/${S.slug}/${x.slug}.html` })).join("")}</div>`;
+<p class="sub">${S.chapters.length} चैप्टर · ${S.total} प्रश्न। चैप्टर चुनें और प्रश्न हल करें।</p>
+${promoTop("ऐप में फ्री टेस्ट दें")}
+<div class="list">${S.chapters.map(x => row({ c: S.color, i: x.order, t: x.name, s: "MCQ प्रश्न उत्तर", b: x.qs.length + " प्र.", href: `/p/${S.slug}/${x.slug}.html` })).join("")}</div>
+${promoBottom()}
+${shareHtml(title, p)}
+${chipsHtml(S.slug)}`;
   put(p.slice(1) + "index.html", shell({ title, desc, path: p, h1: esc(S.name), back: "/p/", body, ld: ldBreadcrumb(bc) }));
   sitemap.push(p);
 });
@@ -300,8 +445,11 @@ subjects.forEach(S => {
   const desc = clip(`राजस्थान का इतिहास, भूगोल, कला-संस्कृति, सामान्य विज्ञान, राजव्यवस्था आदि ${subjects.length} विषयों के ${total} MCQ प्रश्न-उत्तर व्याख्या सहित। राजस्थान की प्रतियोगी परीक्षाओं की मुफ़्त तैयारी।`, 160);
   const body = `<h2 class="seo-h2">सभी विषय</h2>
 <p class="sub">${subjects.length} विषय · ${total} प्रश्न · चैप्टर वाइज़ प्रश्न-उत्तर और व्याख्या।</p>
-<a class="btn seo-cta" href="/#home">📝 ऐप खोलें — टेस्ट व प्रैक्टिस</a>
-<div class="list">${subjects.map(s => row({ c: s.color, i: s.icon, t: s.name, s: s.chapters.length + " चैप्टर", b: s.total + " प्र.", href: `/p/${s.slug}/` })).join("")}</div>`;
+${promoTop("ऐप खोलें — फ्री टेस्ट व प्रैक्टिस")}
+<div class="list">${subjects.map(s => row({ c: s.color, i: s.icon, t: s.name, s: s.chapters.length + " चैप्टर", b: s.total + " प्र.", href: `/p/${s.slug}/` })).join("")}</div>
+${popularHtml(null)}
+${promoBottom()}
+${shareHtml(title, "/p/")}`;
   put("p/index.html", shell({ title, desc, path: "/p/", h1: `<span class="brand">JAKHAR</span>`, back: "/", body, ld: ldBreadcrumb([["होम", "/p/"]]) }));
   sitemap.unshift("/p/");
 }
@@ -309,20 +457,63 @@ subjects.forEach(S => {
 /* ---------- सहायक फ़ाइलें ---------- */
 put("p/assets/app.css", css);
 put("p/assets/seo.css", `
-/* सिर्फ़ स्टैटिक पेजों के लिए छोटे जोड़ — बाकी सब ऐप का अपना CSS है */
+/* सिर्फ़ स्टैटिक पेजों के लिए जोड़ — बाकी सब ऐप का अपना CSS है */
 a.row,a.btn{text-decoration:none}
 a.row{color:inherit}
-.btn.seo-cta{display:block;text-align:center;margin:0 0 12px}
+[hidden]{display:none!important}
+.btn.sx-line{background:transparent;color:#fff;border:2px solid #fff;text-align:center}
 .nav .btn{text-align:center;text-decoration:none}
 .seo-h2{margin:6px 2px 4px;font-size:18px;line-height:1.4}
+.seo-h3{margin:22px 2px 10px;font-size:16px}
 .seo-crumb{margin:0 2px 8px;font-size:12.5px;line-height:1.7}
 .seo-crumb a{color:var(--main);text-decoration:none}
 article.card .crumb{margin-bottom:2px}
-.seo-pager{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:14px 0}
-.seo-pager a,.seo-pager span{min-width:36px;height:36px;display:grid;place-items:center;border-radius:10px;border:2px solid var(--line);background:#fff;color:var(--main);font-weight:700;text-decoration:none}
-.seo-pager .on{background:var(--main);border-color:var(--main);color:#fff}
+article.card .exp{margin-top:10px}
+.sx-promo{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#0b3a8c,#1457d9);color:#fff;border-radius:18px;padding:13px 14px;margin:0 0 14px;box-shadow:0 6px 16px rgba(20,87,217,.25);text-decoration:none}
+.sx-promo .sx-pi{flex:none;font-size:28px}
+.sx-promo .sx-pt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.35}
+.sx-promo .sx-pt b{font-size:15px}
+.sx-promo .sx-pt small{opacity:.85;font-size:12px}
+.sx-promo .sx-pb{flex:none;background:#fff;color:var(--main);font-weight:800;font-size:13px;padding:8px 12px;border-radius:12px;white-space:nowrap}
+.sx-promo.sx-big{display:block;padding:18px 16px;margin:20px 0}
+.sx-promo.sx-big h3{margin:0 0 8px;font-size:18px;color:#fff}
+.sx-promo.sx-big p{margin:0 0 12px;font-size:14px}
+.sx-promo.sx-big ul{margin:0 0 14px;padding:0;list-style:none;display:grid;gap:6px;font-size:14px}
+.sx-promo.sx-big .btn{display:block;background:#fff;color:var(--main);text-align:center;text-decoration:none}
+.sx-promo.sx-big .nav{margin-top:0}
+.sx-promo.sx-big .nav .btn.sx-line{background:transparent;color:#fff}
+.seo-score{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 8px}
+.seo-score span{text-align:center;background:#fff;border:2px solid var(--line);border-radius:12px;padding:7px 2px;font-size:12px;font-weight:700;line-height:1.4}
+.seo-score b{display:block;font-size:17px;color:var(--navy)}
+.seo-bar{height:8px;border-radius:8px;background:#dbe6f7;overflow:hidden;margin:0 0 6px}
+.seo-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#16a34a,#22c55e);border-radius:8px;transition:width .3s}
+.seo-note{margin:0 2px 12px;font-size:12px;color:var(--mute)}
+.seo-note button{border:0;background:none;color:var(--main);font-weight:700;font-size:12px;font-family:inherit;cursor:pointer;padding:0}
+.seo-reveal{display:block;margin:6px auto 2px;border:2px dashed var(--main);background:#fff;color:var(--main);font-weight:700;font-size:13.5px;border-radius:20px;padding:7px 16px;cursor:pointer;font-family:inherit}
+article.card.done .seo-reveal{display:none}
+.seo-pagebox{margin:18px 0 6px;text-align:center}
+.seo-pgcap{font-size:13px;color:var(--mute);font-weight:700;margin-bottom:8px}
+.seo-pager{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}
+.seo-pager a,.seo-pager .sx-on,.seo-pager .sx-pn{min-width:40px;height:40px;padding:0 6px;box-sizing:border-box;display:grid;place-items:center;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--main);font-weight:800;font-size:15px;text-decoration:none}
+.seo-pager .sx-on{background:var(--main);border-color:var(--main);color:#fff;box-shadow:0 4px 10px rgba(20,87,217,.3)}
+.seo-pager .sx-pn{font-size:22px;line-height:1}
+.seo-pager .sx-off{opacity:.35}
+.seo-pager .sx-gap{color:var(--mute);font-weight:800;padding:0 2px}
+.seo-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
+.seo-chips a{background:#fff;border:2px solid var(--line);border-radius:20px;padding:7px 12px;font-size:13px;font-weight:700;color:var(--ink);text-decoration:none}
+.seo-chips a.sx-on{background:var(--main);border-color:var(--main);color:#fff}
+.seo-share{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:18px 0 4px;font-size:14px}
+.seo-share b{flex:1 1 100%}
+.seo-share a{flex:1;text-align:center;background:#fff;border:2px solid var(--line);border-radius:12px;padding:9px 6px;font-weight:700;color:var(--ink);text-decoration:none}
 .seo-more{text-align:center;margin:14px 0}.seo-more a{color:var(--main);font-weight:700;text-decoration:none}
-.seo-foot{text-align:center;color:var(--mute);font-size:13px;padding:6px 12px 28px}.seo-foot a{color:var(--main);text-decoration:none}
+.seo-foot{margin-top:28px;background:linear-gradient(135deg,#0b3a8c,#1457d9);color:#fff;border-radius:24px 24px 0 0;padding:24px 18px calc(22px + env(safe-area-inset-bottom,0px));text-align:center}
+.seo-foot .sx-fb{font-size:22px;font-weight:800;letter-spacing:3px}
+.seo-foot .sx-ft{margin:4px 0 14px;opacity:.9;font-size:13.5px;line-height:1.5}
+.seo-foot .sx-fs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}
+.seo-foot .sx-fs a{background:rgba(255,255,255,.16);color:#fff;border-radius:20px;padding:8px 14px;font-weight:700;font-size:13.5px;text-decoration:none}
+.seo-foot .sx-fl{display:flex;gap:18px;justify-content:center;margin-bottom:12px;font-size:13.5px}
+.seo-foot .sx-fl a{color:#fff;opacity:.9;text-decoration:underline}
+.seo-foot .sx-fc{font-size:12px;opacity:.75}
 `);
 const today = new Date().toISOString().slice(0, 10);
 /* lastmod: पेज की सामग्री बदली हो तभी आज की तारीख, वरना पुरानी (रोज़ चलाने पर बेवजह बदलाव न हों) */
