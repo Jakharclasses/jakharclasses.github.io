@@ -140,7 +140,7 @@
     feed: ic('<path d="M4 5h16M4 10h16M4 15h10M4 20h7"/>'),
     groups: ic('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.7a3.5 3.5 0 010 6.6M18 14.8c2 .6 3.2 2.4 3.5 5.2"/>'),
     plus: ic('<path d="M12 5v14M5 12h14"/>'),
-    heart: ic('<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0112 7.3a4.3 4.3 0 017.5 2.5C19.5 15.4 12 20 12 20z"/>'),
+    heart: ic('<path d="M12 20.5s-8.5-5.2-8.5-11A4.8 4.8 0 0 1 12 6.7a4.8 4.8 0 0 1 8.5 2.8c0 5.8-8.5 11-8.5 11z"/>'),
     flag: ic('<path d="M5 21V4m0 1h12l-2 4 2 4H5"/>'),
     trash: ic('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'),
     eyeOff: ic('<path d="M3 3l18 18M10.6 6.2A9.8 9.8 0 0112 6c5 0 8.5 4 9.5 6-.5 1-1.5 2.4-3 3.6M6.5 7.6C4.5 9 3.2 10.9 2.5 12c1 2 4.5 6 9.5 6 1.3 0 2.5-.3 3.6-.8"/>'),
@@ -149,8 +149,10 @@
     bell: ic('<path d="M6 17V11a6 6 0 1112 0v6l1.5 2h-15zM10 21h4"/>'),
     user: ic('<circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6 8-6s7.200 2 8 6"/>'),
     search: ic('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>'),
-    share: ic('<path d="M21 4L3 11l7 3 3 7z"/><path d="M10 14l5-5"/>'),
-    save: ic('<path d="M6 4h12v17l-6-4-6 4z"/>'),
+    share: ic('<path d="M14 4l7 7-7 7v-4.200C7.500 13.800 4.500 15.500 3 19c.6-6.200 4.300-10 11-10.800z"/>'),
+    save: ic('<path d="M6.500 4h11a1 1 0 011 1v15.500l-6.500-4.300-6.500 4.300V5a1 1 0 011-1z"/>'),
+    grid: ic('<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>'),
+    multi: ic('<rect x="8" y="3" width="13" height="13" rx="2"/><path d="M5 7.5v10A2.500 2.500 0 007.500 20h10"/>'),
     more: ic('<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>'),
     photo: ic('<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.800"/><path d="M21 16l-5-5-8 8"/>'),
     pdf: ic('<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 14h6M10 17h4"/>'),
@@ -170,7 +172,7 @@
     close: ic('<path d="M6 6l12 12M18 6L6 18"/>'),
     poll: ic('<path d="M5 20V10M12 20V4M19 20v-7"/>'),
     globe: ic('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'),
-    chat: ic('<path d="M4 5h16v11H9l-5 4z"/>'),
+    chat: ic('<path d="M5 4h14a2 2 0 012 2v9a2 2 0 01-2 2H9.500L5 21v-4a2 2 0 01-2-2V6a2 2 0 012-2z"/><path d="M7.500 9h9M7.500 12.500h6"/>'),
     info: ic('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>')
   };
   let ME = null, SUPER = false, HUBTAB = "feed", GTAB = "mine";
@@ -248,13 +250,16 @@ a.dnpay{display:block;text-align:center;text-decoration:none;background:#16a34a;
   /* ---------- helpers ---------- */
   const uid = () => JKAuth.uid();
   const URLRE = /(https?:\/\/(?:(?!&quot;|&lt;|&gt;|&#39;)[^\s<])+)/g;
-  const lnk = s => esc(s).replace(URLRE, u => { const c = u.replace(/[.,;:!?)\]]+$/, ""), t = u.slice(c.length); return '<a href="' + c + '" target="_blank" rel="noopener noreferrer nofollow">' + c + "</a>" + t; });
+  const lnk = s => esc(s).replace(URLRE, u => { const c = u.replace(/[.,;:!?)\]]+$/, ""), t = u.slice(c.length); return '<a href="' + c + '" target="_blank" rel="noopener noreferrer nofollow">' + c + "</a>" + t; }).replace(/(<a [^>]*>.*?<\/a>)|(^|[\s(])([#@][\p{L}\p{N}_]+)/gu, (m, a, pre, tg) => a ? a : pre + '<span class="cmtag">' + tg + "</span>");
   function tm(ts) {
     const d = new Date(ts), m = Math.round((Date.now() - d.getTime()) / 6e4);
-    if (m < 1) return "अभी"; if (m < 60) return m + " मिनट पहले"; if (m < 1440) return Math.round(m / 60) + " घंटे पहले";
-    if (m < 43200) return Math.round(m / 1440) + " दिन पहले";
+    if (m < 1) return "अभी"; if (m < 60) return m + " मि."; if (m < 1440) return Math.round(m / 60) + " घं.";
+    if (m < 43200) return Math.round(m / 1440) + " दिन";
     return d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
   }
+  const kf = n => { n = +n || 0; return n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M" : n >= 1e3 ? (n / 1e3).toFixed(1).replace(/\.0$/, "") + "K" : String(n); };
+  const emp = (ic, t, s) => '<div class="cmempty cmem">' + ic + "<b>" + t + "</b>" + (s ? "<span>" + s + "</span>" : "") + "</div>";
+  const SKEL = '<div class="cmsk"><div class="cmsk-h"><i></i><u></u></div><div class="cmsk-m"></div><div class="cmsk-l"></div><div class="cmsk-l s"></div></div>'.repeat(2);
   const hm = ts => { const d = new Date(ts), t = d.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true }); return d.toDateString() === new Date().toDateString() ? t : d.getDate() + "/" + (d.getMonth() + 1) + " " + t; };
   const vfy = a => a && a.verified ? '<span class="cmv" title="Verified">✔</span>' : "";
   const nm = a => esc((a && a.display_name) || "JAKHAR विद्यार्थी");
@@ -325,6 +330,41 @@ a.dnpay{display:block;text-align:center;text-decoration:none;background:#16a34a;
     return '<a class="cmpdf" href="' + u + '" target="_blank" rel="noopener" data-fp="1" data-n="' + esc(o.file_name || "PDF") + '" data-s="' + (o.file_size || 0) + '" data-m="pdf">' + IC.pdf + '<span class="pfx">' + esc(o.file_name || "PDF") + "</span><small>" + (o.file_size ? fsz(o.file_size) : "") + "</small></a>";
   }
 
+  /* ---- Phase 3: multi-photo (attachments jsonb; पुराने posts file_key से वैसे ही) ---- */
+  const attsOf = p => Array.isArray(p.attachments) && p.attachments.length ? p.attachments.slice(0, 10) : p.file_key ? [{ key: p.file_key, name: p.file_name, size: p.file_size, mime: p.mime }] : [];
+  function postMedia(p) {
+    const a = attsOf(p); if (!a.length || !UP.configured()) return "";
+    const im = a.filter(x => (x.mime || "").indexOf("image/") === 0), dc = a.filter(x => im.indexOf(x) < 0);
+    const one = x => attHtml({ file_key: x.key, file_name: x.name, file_size: x.size, mime: x.mime });
+    if (im.length < 2) return a.map(one).join("");
+    const f = im[0], r = f.w && f.h ? Math.min(1.91, Math.max(0.8, f.w / f.h)) : 1;
+    return '<div class="cmcar" style="--r:' + r.toFixed(3) + '"><div class="cmcar-t">' + im.map((x, i) => '<div class="cmslide" data-cv="' + i + '"><img loading="lazy" alt="" src="' + esc(UP.url(x.key)) + '"></div>').join("") + '</div><span class="cmcar-n">1/' + im.length + '</span><div class="cmcar-d">' + im.map((x, i) => "<i" + (i ? "" : ' class="on"') + "></i>").join("") + "</div></div>" + dc.map(one).join("");
+  }
+  function carScroll(e) {
+    const t = e.target; if (!t.classList || !t.classList.contains("cmcar-t")) return;
+    const i = Math.round(t.scrollLeft / t.clientWidth), c = t.parentNode;
+    c.querySelector(".cmcar-n").textContent = (i + 1) + "/" + t.children.length;
+    c.querySelectorAll(".cmcar-d i").forEach((d, k) => d.classList.toggle("on", k === i));
+  }
+  function openViewer(urls, i0) {
+    const v = document.createElement("div"); v.className = "cmvw";
+    v.innerHTML = '<button class="ib cmvw-x" aria-label="बंद करें">' + IC.close + '</button><span class="cmvw-n"></span><div class="cmvw-t">' + urls.map(u => '<div><img src="' + esc(u) + '" alt=""></div>').join("") + "</div>";
+    document.body.appendChild(v); document.body.style.overflow = "hidden";
+    const t = v.querySelector(".cmvw-t"), n = v.querySelector(".cmvw-n"), upd = () => { n.textContent = (Math.round(t.scrollLeft / t.clientWidth) + 1) + "/" + urls.length; };
+    t.addEventListener("scroll", upd); t.scrollLeft = i0 * t.clientWidth; upd();
+    v.querySelector(".cmvw-x").onclick = () => { v.remove(); document.body.style.overflow = ""; };
+    /* double-tap zoom + drag-pan (Phase 4b+) */
+    t.querySelectorAll("img").forEach(im => {
+      let z = 1, tx = 0, ty = 0, lt = 0, sx = 0, sy = 0, drag = false, moved = false;
+      const ap = () => { im.style.transform = "translate(" + tx + "px," + ty + "px) scale(" + z + ")"; im.style.transition = drag ? "none" : "transform .2s"; t.style.overflowX = z > 1 ? "hidden" : ""; im.style.touchAction = z > 1 ? "none" : ""; };
+      const lim = () => { const w = im.clientWidth * (z - 1) / 2, h = im.clientHeight * (z - 1) / 2; tx = Math.max(-w, Math.min(w, tx)); ty = Math.max(-h, Math.min(h, ty)); };
+      im.addEventListener("click", e => { const now = Date.now(); if (now - lt < 300) { lt = 0; if (z > 1) { z = 1; tx = ty = 0; } else { const r = im.getBoundingClientRect(); z = 2.5; tx = -(e.clientX - (r.left + r.width / 2)) * (z - 1); ty = -(e.clientY - (r.top + r.height / 2)) * (z - 1); lim(); } ap(); } else lt = now; });
+      im.addEventListener("pointerdown", e => { if (z <= 1) return; drag = true; moved = false; sx = e.clientX - tx; sy = e.clientY - ty; im.setPointerCapture(e.pointerId); });
+      im.addEventListener("pointermove", e => { if (!drag) return; tx = e.clientX - sx; ty = e.clientY - sy; lim(); ap(); });
+      const end = () => { drag = false; ap(); }; im.addEventListener("pointerup", end); im.addEventListener("pointercancel", end);
+    });
+  }
+
   /* ---------- screen: loading / error ---------- */
   const TITLE = "Student Community";
   function shell(title, msg, retry) {
@@ -362,7 +402,7 @@ a.dnpay{display:block;text-align:center;text-decoration:none;background:#16a34a;
   }
   function settingsSheet() {
     const el = document.createElement("div"); el.className = "cmsheet cmbot";
-    el.innerHTML = '<div class="cmbk"></div><div class="cmbsh"><b>Settings</b>' + settingsPanel() + "</div>"; document.body.appendChild(el);
+    el.innerHTML = '<div class="cmbk"></div><div class="cmbsh"><b style="font-size:17px">Settings</b>' + settingsPanel() + "</div>"; document.body.appendChild(el);
     settingsBind(el); el.addEventListener("click", e => { if (e.target.closest(".cmbk")) el.remove(); });
   }
   /* ---- Profile (own tab + other users). Tables `follows`, profiles.interests: Part 9 ---- */
@@ -375,13 +415,24 @@ a.dnpay{display:block;text-align:center;text-decoration:none;background:#16a34a;
       own ? 0 : cnt("/rest/v1/follows?select=followee_id&follower_id=eq." + uid() + "&followee_id=eq." + id)]);
     let fol = !!r[3], fc = r[1];
     const chips = [p.exam].concat(Array.isArray(p.interests) ? p.interests : []).filter(Boolean).map(x => '<span class="pfchip pfx">' + esc(x) + "</span>").join(" ");
+    const loadGrid = async () => {
+      const g = $("pfGrid"); if (!g) return; g.innerHTML = '<div class="cmsk-m" style="grid-column:1/-1;height:120px"></div>';
+      let rows; const base = "/rest/v1/posts?is_hidden=eq.false&group_id=is.null&author_id=eq." + id + "&order=created_at.desc&limit=60&select=";
+      try { try { rows = await api("GET", base + "id,body,file_key,mime,attachments"); } catch (e1) { rows = await api("GET", base + "id,body,file_key,mime"); } } catch (e) { g.innerHTML = '<div class="cmempty" style="grid-column:1/-1">पोस्ट अभी उपलब्ध नहीं हैं</div>'; return; }
+      rows = rows || [];
+      if (!rows.length) { g.innerHTML = emp(IC.photo, "अभी कोई पोस्ट नहीं", own ? "पहली पोस्ट बनाइए" : "").replace("cmempty", "cmempty") ; g.firstChild.style.gridColumn = "1/-1"; return; }
+      g.innerHTML = rows.map(x => { const at = Array.isArray(x.attachments) ? x.attachments : [], multi = at.length > 1, k = (at[0] && at[0].key) || x.file_key, m = (at[0] && at[0].mime) || x.mime || "", isI = /^image\//.test(m), isP = /pdf/.test(m);
+        return '<button class="jkp-t" data-p2="' + x.id + '" aria-label="पोस्ट खोलें">' + (k && isI ? '<img src="' + esc(UP.url(k)) + '" alt="" loading="lazy">' : k && isP ? '<span class="jkp-d">' + IC.pdf + "<small>PDF</small></span>" : '<span class="jkp-d tx">' + esc((x.body || "").slice(0, 70)) + "</span>") + (multi ? '<i class="jkp-ct">' + IC.multi + "</i>" : (isP && k ? '<i class="jkp-ct">' + IC.pdf + "</i>" : "")) + "</button>"; }).join("");
+    };
     const draw = () => {
-      box.innerHTML = '<div class="cmprof">' + av(p).replace("pfa", "pfa big") + '<h2 class="pfx">' + nm(p) + vfy(p) + '</h2><div class="cmpun pfx">@' + esc(p.username || "") + "</div>" + (p.bio ? '<p class="pfx cmpbio">' + esc(p.bio.split("\n")[0]) + "</p>" : "") +
-        '<div class="cmstats"><div><b>' + r[0] + "</b><small>Posts</small></div><div><b>" + fc + "</b><small>Followers</small></div><div><b>" + r[2] + "</b><small>Following</small></div></div>" +
-        '<div class="cmrow">' + (own ? '<button class="btn" id="pfEd">' + IC.edit + " Edit Profile</button>" : '<button class="btn' + (fol ? " ghost" : "") + '" id="pfFo">' + (fol ? "Following" : IC.plus + " Follow") + '</button><button class="btn ghost" id="pfMs">' + IC.chat + " Message</button>") + "</div></div>" +
-        '<div class="card"><b>About Me</b><p class="pfx" style="white-space:pre-wrap;overflow-wrap:anywhere;color:var(--mute)">' + (p.bio ? esc(p.bio) : "—") + "</p>" + (chips ? '<div class="cmchips">' + chips + "</div>" : "") + "</div>" +
-        (own ? '<div class="card"><b>Settings</b>' + settingsPanel() + "</div>" : "");
-      if (own) { $("pfEd").onclick = editProfile; settingsBind(box); return; }
+      box.innerHTML = '<div class="jkp"><div class="jkp-top"><div class="jkp-av">' + av(p) + '</div><div class="cmstats jkp-st"><div><b>' + kf(r[0]) + "</b><small>Posts</small></div><div><b>" + kf(fc) + "</b><small>Followers</small></div><div><b>" + kf(r[2]) + "</b><small>Following</small></div></div></div>" +
+        '<div class="jkp-nm pfx">' + nm(p) + vfy(p) + '</div><div class="jkp-un pfx">@' + esc(p.username || "") + "</div>" + (p.bio ? '<div class="jkp-bio pfx">' + esc(p.bio) + "</div>" : "") + (chips ? '<div class="cmchips">' + chips + "</div>" : "") +
+        '<div class="jkp-btns">' + (own ? '<button class="btn ghost" id="pfEd">Edit profile</button>' : '<button class="btn' + (fol ? " ghost" : "") + '" id="pfFo">' + (fol ? "Following" : "Follow") + '</button><button class="btn ghost" id="pfMs">Message</button>') + '<button class="btn ghost" id="pfSh">Share profile</button></div></div>' +
+        '<div class="jkp-tabs"><button class="on" aria-label="Posts">' + IC.grid + '</button></div><div id="pfGrid" class="cmgrid jkp-grid"></div>';
+      $("pfSh").onclick = async () => { const url = location.origin + location.pathname + "#feed"; try { if (navigator.share) await navigator.share({ title: "JAKHAR Community", text: (p.display_name || p.username || "") + " — JAKHAR Community", url }); else { await navigator.clipboard.writeText(url); toast("लिंक कॉपी हो गया"); } } catch (er) {} };
+      $("pfGrid").onclick = e => { const t = e.target.closest("[data-p2]"); if (t) comments(t.dataset.p2, null); };
+      loadGrid();
+      if (own) { $("pfEd").onclick = editProfile; return; }
       $("pfMs").onclick = () => dmView(id, { name: p.display_name || p.username, avatar_url: p.avatar_url });
       $("pfFo").onclick = async () => { const b = $("pfFo"); b.disabled = true;
         try { if (fol) await api("DELETE", "/rest/v1/follows?followee_id=eq." + id + "&follower_id=eq." + uid()); else await api("POST", "/rest/v1/follows", { followee_id: id }, { Prefer: "return=minimal" }); fol = !fol; fc += fol ? 1 : -1; draw(); } catch (e) { if (e.code === "DUP") { fol = true; draw(); } else { fail(e); b.disabled = false; } } };
@@ -408,7 +459,7 @@ a.dnpay{display:block;text-align:center;text-decoration:none;background:#16a34a;
       [["all", "All"], ["dm", "Personal"], ["group", "Groups"]].map(x => '<button data-f="' + x[0] + '" class="' + (x[0] === "all" ? "on" : "") + '">' + x[1] + "</button>").join("") + '</div><div id="chL"><div class="cmempty">लोड हो रहा है…</div></div>';
     const draw = () => {
       const r = rows.filter(c => (f === "all" || c.kind === f) && (!qs || (c.name || "").toLowerCase().indexOf(qs) >= 0));
-      $("chL").innerHTML = r.length ? r.map(c => '<button class="cmcr" data-k="' + c.kind + '" data-id="' + esc(c.id) + '"><span class="cmcrav">' + av({ display_name: c.name, avatar_url: c.avatar_url || (c.avatar_key ? UP.url(c.avatar_key) : null) }) + (c.online ? '<i class="cmon"></i>' : "") + '</span><span class="cmcrm"><b class="pfx">' + esc(c.name) + '</b><small class="pfx">' + esc(c.last_text || "") + '</small></span><span class="cmcrt"><small>' + (c.last_at ? chatTime(c.last_at) : "") + "</small>" + (c.unread ? '<span class="cmbadge">' + c.unread + "</span>" : "") + "</span></button>").join("") : '<div class="cmempty">अभी कोई मैसेज नहीं।</div>';
+      $("chL").innerHTML = r.length ? r.map(c => '<button class="cmcr' + (c.unread ? " un" : "") + '" data-k="' + c.kind + '" data-id="' + esc(c.id) + '"><span class="cmcrav">' + av({ display_name: c.name, avatar_url: c.avatar_url || (c.avatar_key ? UP.url(c.avatar_key) : null) }) + (c.online ? '<i class="cmon"></i>' : "") + '</span><span class="cmcrm"><b class="pfx">' + esc(c.name) + '</b><small class="pfx">' + esc(c.last_text || "") + '</small></span><span class="cmcrt"><small>' + (c.last_at ? chatTime(c.last_at) : "") + "</small>" + (c.unread ? '<span class="cmbadge">' + c.unread + "</span>" : "") + "</span></button>").join("") : emp(IC.chat, "अभी कोई मैसेज नहीं", "किसी का profile खोलकर Message करें या group जॉइन करें");
     };
     try { rows = (await rpc("my_chats")) || []; }
     catch (e) { try { rows = ((await api("GET", "/rest/v1/group_members?select=group:groups(id,name,avatar_key)&user_id=eq." + uid())) || []).filter(x => x.group).map(x => ({ kind: "group", id: x.group.id, name: x.group.name })); } catch (e2) { rows = []; } }
@@ -504,8 +555,9 @@ a.dnpay{display:block;text-align:center;text-decoration:none;background:#16a34a;
     box.innerHTML = '<div class="cmnt0"><div class="cmpills sm" id="nT">' + [["all", "All"], ["unread", "Unread"], ["mention", "Mentions"]].map(x => '<button data-f="' + x[0] + '" class="' + (x[0] === "all" ? "on" : "") + '">' + x[1] + (x[0] === "unread" ? ' <span class="cmbadge" id="nU"></span>' : "") + "</button>").join("") + '</div><button class="cmmini" id="nAll" aria-label="सब पढ़ा हुआ करें" title="सब पढ़ा हुआ करें">' + IC.check + '</button></div><div id="nL"><div class="cmempty">लोड हो रहा है…</div></div>';
     const row = r => { const t = NT[r.type] || NT.announce, a = r.actor || {}, g = r.group || {};
       const head = r.type === "group_msg" ? '<b class="pfx">' + esc(g.name || "Group") + '</b><small class="pfx">' + esc(r.body || "नया मैसेज") + "</small>" : r.type === "announce" ? '<b class="pfx">' + esc(r.body || "") + "</b>" : '<span class="pfx"><b>' + nm(a) + "</b> " + NSUF[r.type] + "</span>";
-      return '<button class="cmcr cmnt' + (r.read_at ? "" : " un") + '" data-id="' + r.id + '"><span class="cmnti ' + t[1] + '">' + IC[t[0]] + '</span><span class="cmcrm">' + head + "<small>" + tm(r.created_at) + '</small></span><i class="cmud"></i></button>'; };
-    const draw = () => { const r = rows.filter(x => tab === "all" || (tab === "unread" ? !x.read_at : x.type === "mention")); $("nL").innerHTML = r.length ? r.map(row).join("") : '<div class="cmempty">कोई सूचना नहीं।</div>'; const n = unread(); $("nU").textContent = n || ""; $("nU").style.display = n ? "" : "none"; setBadge(n); };
+      const lead = (a && a.username && r.type !== "announce" && r.type !== "group_msg") ? '<span class="cmcrav jkn-av">' + av(a) + '<i class="jkn-bd ' + t[1] + '">' + IC[t[0]] + "</i></span>" : '<span class="cmnti ' + t[1] + '">' + IC[t[0]] + "</span>";
+      return '<button class="cmcr cmnt' + (r.read_at ? "" : " un") + '" data-id="' + r.id + '">' + lead + '<span class="cmcrm">' + head + "<small>" + tm(r.created_at) + '</small></span><i class="cmud"></i></button>'; };
+    const draw = () => { const r = rows.filter(x => tab === "all" || (tab === "unread" ? !x.read_at : x.type === "mention")); const sec = x => { const d = (Date.now() - new Date(x.created_at).getTime()) / 864e5; return d < 1 ? "आज" : d < 7 ? "इस हफ़्ते" : "पहले"; }; let last = ""; $("nL").innerHTML = r.length ? r.map(x => { const k = sec(x), h = k !== last ? '<div class="jkn-h">' + k + "</div>" : ""; last = k; return h + row(x); }).join("") : emp(IC.bell, "कोई सूचना नहीं", "नई activity यहाँ दिखेगी"); const n = unread(); $("nU").textContent = n || ""; $("nU").style.display = n ? "" : "none"; setBadge(n); };
     try { rows = (await api("GET", "/rest/v1/notifications?select=id,type,post_id,group_id,actor_id,body,created_at,read_at,actor:profiles!actor_id(" + AUTH + "),group:groups(name)&order=created_at.desc&limit=60")) || []; draw(); }
     catch (e) { $("nL").innerHTML = '<div class="cmempty">सूचनाएँ अभी उपलब्ध नहीं हैं।</div>'; return; }
     box.querySelectorAll("#nT button").forEach(b => { b.onclick = () => { tab = b.dataset.f; box.querySelectorAll("#nT button").forEach(x => x.classList.toggle("on", x === b)); draw(); }; });
@@ -547,89 +599,155 @@ a.dnpay{display:block;text-align:center;text-decoration:none;background:#16a34a;
       return '<button class="cmpo' + (my === i ? " on" : "") + '" data-pv="' + i + '">' + (my != null ? '<i style="width:' + pc + '%"></i>' : "") + '<span class="pfx">' + esc(t) + "</span>" + (my != null ? "<b>" + pc + "%</b>" : "") + "</button>"; }).join("") + "<small>" + tot + " votes</small></div>";
   }
   function postHtml(p, o) {
-    const mine = p.author_id === uid(), mod = o.isMod;
+    const mine = p.author_id === uid(), mod = o.isMod, nc = p.comment_count || 0;
+    const long = p.body && (p.body.length > 130 || (p.body.match(/\n/g) || []).length >= 2);
     return '<article class="card cmpost" data-id="' + p.id + '" data-au="' + p.author_id + '"><div class="cmph"><button class="cmau" data-u="' + p.author_id + '">' + av(p.author) + '</button>' +
-      '<div class="cmwho"><b class="pfx">' + nm(p.author) + vfy(p.author) + '</b><small class="pfx">@' + esc((p.author && p.author.username) || "") + " · " + tm(p.created_at) + " · " + (p.group_id ? "Group" : "Public") + "</small></div></div>" +
-      (p.is_hidden ? '<div class="cmhid">🙈 छुपाई गई पोस्ट' + (p.hidden_reason ? " — " + esc(p.hidden_reason) : "") + "</div>" : "") +
-      (p.body ? '<div class="cmbody pfx">' + lnk(p.body) + "</div>" : "") + attHtml(p) + pollHtml(p, o) +
-      '<div class="cmact"><button class="cmmini' + (o.liked.has(p.id) ? " on" : "") + '" data-l="1" aria-label="लाइक">' + IC.heart + " <span>" + (p.like_count || 0) + "</span></button>" +
-      '<button class="cmmini" data-c="1" aria-label="कमेंट">' + IC.chat + " <span>" + (p.comment_count || 0) + "</span></button>" +
-      '<button class="cmmini" data-sh="1" aria-label="शेयर">' + IC.share + "</button>" +
-      '<button class="cmmini sv' + (o.saved && o.saved.has(p.id) ? " on" : "") + '" data-sv="1" aria-label="सेव">' + IC.save + "</button>" +
-      '<button class="cmmini" data-mo="1" aria-label="और">' + IC.more + "</button></div>" +
+      '<div class="cmwho"><b class="pfx">' + nm(p.author) + vfy(p.author) + '</b><small class="pfx">@' + esc((p.author && p.author.username) || "") + " · " + tm(p.created_at) + " · " + (p.group_id ? "Group" : "Public") + "</small></div>" +
+      '<button class="cmmini cmmo" data-mo="1" aria-label="और">' + IC.more + "</button></div>" +
       '<div class="cmmenu" hidden><button class="cmmini" data-rep="1">' + IC.flag + " रिपोर्ट</button>" + (mine || mod ? '<button class="cmmini" data-del="1">' + IC.trash + " हटाएँ</button>" : "") +
-      (mod ? '<button class="cmmini" data-hide="' + (p.is_hidden ? 0 : 1) + '">' + (p.is_hidden ? IC.eye + " दिखाएँ" : IC.eyeOff + " छुपाएँ") + "</button>" : "") + "</div></article>";
+      (mod ? '<button class="cmmini" data-hide="' + (p.is_hidden ? 0 : 1) + '">' + (p.is_hidden ? IC.eye + " दिखाएँ" : IC.eyeOff + " छुपाएँ") + "</button>" : "") + "</div>" +
+      (p.is_hidden ? '<div class="cmhid">🙈 छुपाई गई पोस्ट' + (p.hidden_reason ? " — " + esc(p.hidden_reason) : "") + "</div>" : "") +
+      postMedia(p) + pollHtml(p, o) +
+      '<div class="cmact"><button class="cmmini' + (o.liked.has(p.id) ? " on" : "") + '" data-l="1" aria-label="लाइक">' + IC.heart + " <span data-n=\"" + (p.like_count || 0) + "\">" + kf(p.like_count || 0) + "</span></button>" +
+      '<button class="cmmini" data-c="1" aria-label="कमेंट">' + IC.chat + " <span>" + nc + "</span></button>" +
+      '<button class="cmmini" data-sh="1" aria-label="शेयर">' + IC.share + "</button>" +
+      '<button class="cmmini sv' + (o.saved && o.saved.has(p.id) ? " on" : "") + '" data-sv="1" aria-label="सेव">' + IC.save + "</button></div>" +
+      '<div class="cmlk"' + ((p.like_count || 0) > 0 ? "" : " hidden") + "><b>" + kf(p.like_count || 0) + "</b> likes</div>" +
+      (p.body ? '<div class="cmcap' + (long ? " cl" : "") + '"><b class="pfx">' + nm(p.author) + '</b> <span class="cmbody pfx">' + lnk(p.body) + "</span></div>" +
+        (long ? '<button class="cmmore" type="button" onclick="this.previousElementSibling.classList.remove(\'cl\');this.remove()">… more</button>' : "") : "") +
+      (nc > 0 ? '<button class="cmvall" data-c="1" type="button">सभी ' + nc + " कमेंट देखें</button>" : "") +
+      "</article>";
+  }
+  /* ---- latest-comment preview under posts (Phase 4b+) ---- */
+  async function prevs(rows, list) {
+    const ids = rows.filter(r => (r.comment_count || 0) > 0).map(r => r.id); if (!ids.length) return;
+    try {
+      const cs = await api("GET", "/rest/v1/comments?select=post_id,body,author:profiles!author_id(username,display_name)&parent_id=is.null&post_id=in.(" + ids.join(",") + ")&order=created_at.desc&limit=" + Math.min(300, ids.length * 6)) || [], seen = {};
+      cs.forEach(c => { if (seen[c.post_id]) return; seen[c.post_id] = 1; const card = list.querySelector('.cmpost[data-id="' + c.post_id + '"]'); if (!card || card.querySelector(".jkc-pv")) return; const t = (c.body || "").replace(/\s+/g, " ").slice(0, 90);
+        const html = '<button class="jkc-pv" data-c="1" type="button"><b>' + esc((c.author && (c.author.username || c.author.display_name)) || "user") + "</b> " + esc(t) + "</button>", va = card.querySelector(".cmvall"); if (va) va.insertAdjacentHTML("beforebegin", html); else card.insertAdjacentHTML("beforeend", html); });
+    } catch (e) {}
   }
   let FEEDMODE = "latest";
   /* ---- Create Post screen (full-screen sheet) ---- */
   function composer(o, auto, done) {
-    const S = { pend: null, url: null }, el = document.createElement("div"); el.className = "cmsheet";
+    const S = { pend: null, imgs: [] }, MAXI = 10, el = document.createElement("div"); el.className = "cmsheet";
     el.innerHTML = '<header class="cmsh"><button class="ib" id="cpX" aria-label="बंद करें">' + IC.close + "</button><h2>Create Post</h2>" +
       '<button class="btn" id="cpPost">Post</button></header><div class="cmcpb"><div class="cmrow">' + av(ME) + '<div><b>' + nm(ME) + '</b><div class="cmpub">' + IC.globe + (o.gid ? " Group" : " Public") + "</div></div></div>" +
       '<textarea id="cpTx" class="cmc" maxlength="2000" rows="6" placeholder="What\'s on your mind?"></textarea><div id="cpPoll" class="cmpollc" hidden></div><div id="cpPend"></div><div class="pfm" id="cpPm"></div>' +
       '<div class="cmadd"><small>Add to your post</small><div class="cmqa"><button class="cmmini" id="cpPh">' + IC.photo + " Photo</button><button class=\"cmmini\" id=\"cpPd\">" + IC.pdf + " PDF</button><button class=\"cmmini\" id=\"cpCm\">" + IC.camera + " Camera</button><button class=\"cmmini\" id=\"cpPl\">" + IC.poll + " Poll</button></div></div>" +
-      '<input type="file" id="cpFc" accept="image/*" capture="environment" hidden><input type="file" id="cpFi" accept="image/*" hidden><input type="file" id="cpFd" accept="application/pdf,.pdf" hidden></div>';
+      '<input type="file" id="cpFc" accept="image/*" capture="environment" hidden><input type="file" id="cpFi" accept="image/*" multiple hidden><input type="file" id="cpFd" accept="application/pdf,.pdf" hidden></div>';
     document.body.appendChild(el); document.body.style.overflow = "hidden";
-    const q = id => el.querySelector("#" + id), close = () => { if (S.url) URL.revokeObjectURL(S.url); el.remove(); document.body.style.overflow = ""; };
+    const q = id => el.querySelector("#" + id), close = () => { S.imgs.forEach(m => URL.revokeObjectURL(m.url)); el.remove(); document.body.style.overflow = ""; };
+    const setP = (m, p) => { m.p = p; const t = el.querySelector('.cmpt[data-i="' + S.imgs.indexOf(m) + '"] .cmpb u'); if (t) t.style.width = p + "%"; };
     function pendUi() {
-      const f = S.pend; if (S.url) { URL.revokeObjectURL(S.url); S.url = null; }
-      if (f && f.type.indexOf("image/") === 0) S.url = URL.createObjectURL(f);
-      q("cpPend").innerHTML = f ? '<div class="cmthumb">' + (S.url ? '<img src="' + S.url + '" alt="">' : '<div class="cmchip"><span>' + IC.pdf + " " + esc(f.name) + " · " + fsz(f.size) + "</span></div>") + '<button class="ib" id="cpPx" aria-label="हटाएँ">' + IC.close + "</button></div>" : "";
-      if (f) q("cpPx").onclick = () => { S.pend = null; pendUi(); };
+      const g = q("cpPend");
+      if (S.pend) { g.innerHTML = '<div class="cmthumb"><div class="cmchip"><span>' + IC.pdf + " " + esc(S.pend.name) + " · " + fsz(S.pend.size) + '</span></div><button class="ib" id="cpPx" aria-label="हटाएँ">' + IC.close + "</button></div>"; q("cpPx").onclick = () => { S.pend = null; pendUi(); }; return; }
+      if (!S.imgs.length) { g.innerHTML = ""; return; }
+      g.innerHTML = '<div class="cmpg">' + S.imgs.map((m, i) => '<div class="cmpt' + (m.err ? " er" : "") + '" data-i="' + i + '"><img src="' + m.url + '" alt=""><b class="cmpn">' + (i + 1) + '</b><button class="cmpx" data-x="' + i + '" aria-label="हटाएँ">' + IC.close + "</button>" +
+        (i > 0 ? '<button class="cmpl" data-mv="' + i + '" data-d="-1" aria-label="पहले करें">‹</button>' : "") + (i < S.imgs.length - 1 ? '<button class="cmpr" data-mv="' + i + '" data-d="1" aria-label="बाद में करें">›</button>' : "") +
+        '<i class="cmpb"><u style="width:' + (m.p || 0) + '%"></u></i>' + (m.err ? '<span class="cmpe">फिर कोशिश करें</span>' : "") + "</div>").join("") + '</div><small class="cmpc">' + S.imgs.length + "/" + MAXI + " photos · क्रम बदलने के लिए ‹ › दबाएँ</small>";
+    }
+    q("cpPend").onclick = e => {
+      const x = e.target.closest("[data-x]"), mv = e.target.closest("[data-mv]");
+      if (x) { const m = S.imgs.splice(+x.dataset.x, 1)[0]; if (m) URL.revokeObjectURL(m.url); pendUi(); }
+      else if (mv) { const i = +mv.dataset.mv, j = i + +mv.dataset.d; if (S.imgs[j]) { const t = S.imgs[i]; S.imgs[i] = S.imgs[j]; S.imgs[j] = t; pendUi(); } }
+    };
+    function addImgs(files) {
+      files = [].filter.call(files || [], f => f && f.type.indexOf("image/") === 0); if (!files.length) return;
+      S.pend = null; const room = MAXI - S.imgs.length;
+      if (files.length > room) toast("एक पोस्ट में अधिकतम " + MAXI + " photos");
+      files.slice(0, Math.max(0, room)).forEach(f => { const m = { file: f, url: URL.createObjectURL(f) }; const im = new Image(); im.onload = () => { m.w = im.naturalWidth; m.h = im.naturalHeight; }; im.src = m.url; S.imgs.push(m); });
+      q("cpPm").className = "pfm"; q("cpPm").textContent = ""; pendUi();
     }
     async function pick(file, pdf) {
-      if (!file) return; S.pend = file; pendUi();
-      if (pdf || file.type === "application/pdf") { try { q("cpPm").textContent = UP.usageText(await UP.usage()); } catch (e) {} } else q("cpPm").textContent = "";
+      if (!file) return;
+      if (pdf || file.type === "application/pdf") { S.imgs.forEach(m => URL.revokeObjectURL(m.url)); S.imgs = []; S.pend = file; pendUi(); try { q("cpPm").textContent = UP.usageText(await UP.usage()); } catch (e) {} }
+      else addImgs([file]);
     }
     q("cpX").onclick = close; q("cpPh").onclick = () => q("cpFi").click(); q("cpPd").onclick = () => q("cpFd").click(); q("cpCm").onclick = () => q("cpFc").click(); q("cpFc").onchange = e => { pick(e.target.files[0], false); e.target.value = ""; };
     const pl = () => { const b = q("cpPoll"); if (!b.hidden) { b.hidden = true; b.innerHTML = ""; return; } b.hidden = false; b.innerHTML = '<b>Poll</b><button class="ib" id="cpPlX" aria-label="हटाएँ">' + IC.close + '</button><input class="cmc cpo" maxlength="60" placeholder="विकल्प 1"><input class="cmc cpo" maxlength="60" placeholder="विकल्प 2"><button class="cmmini" id="cpPlA">' + IC.plus + " विकल्प जोड़ें</button>"; q("cpPlX").onclick = pl; q("cpPlA").onclick = () => { const n = b.querySelectorAll(".cpo").length; if (n >= 4) return; q("cpPlA").insertAdjacentHTML("beforebegin", '<input class="cmc cpo" maxlength="60" placeholder="विकल्प ' + (n + 1) + '">'); }; };
     q("cpPl").onclick = pl;
-    q("cpFi").onchange = e => { pick(e.target.files[0], false); e.target.value = ""; }; q("cpFd").onchange = e => { pick(e.target.files[0], true); e.target.value = ""; };
+    q("cpFi").onchange = e => { addImgs(e.target.files); e.target.value = ""; }; q("cpFd").onchange = e => { pick(e.target.files[0], true); e.target.value = ""; };
+    { const tx = q("cpTx"), ct = document.createElement("small"); ct.className = "jkc-cnt"; ct.hidden = true; tx.insertAdjacentElement("afterend", ct);
+      const grow = () => { tx.style.height = "auto"; tx.style.height = Math.min(tx.scrollHeight, 320) + "px"; const n = tx.value.length; ct.hidden = n < 1500; ct.textContent = n + " / 2000"; };
+      tx.addEventListener("input", grow); grow(); }
     q("cpPost").onclick = async () => {
       const btn = q("cpPost"), text = q("cpTx").value.trim(), pm = q("cpPm");
       const opts = [...el.querySelectorAll(".cpo")].map(i => i.value.trim()).filter(Boolean);
       if (!q("cpPoll").hidden && opts.length < 2) { pm.className = "pfm bad"; pm.textContent = "Poll के लिए कम से कम 2 विकल्प लिखें।"; return; }
-      if (!text && !S.pend && !opts.length) { pm.className = "pfm bad"; pm.textContent = "कुछ लिखें या फ़ोटो/PDF जोड़ें।"; return; }
+      if (!text && !S.pend && !S.imgs.length && !opts.length) { pm.className = "pfm bad"; pm.textContent = "कुछ लिखें या फ़ोटो/PDF जोड़ें।"; return; }
       btn.disabled = true; pm.className = "pfm"; pm.textContent = "";
       try {
-        const mc = await modCheck(text + " " + opts.join(" ") + " " + (S.pend ? S.pend.name : ""));
+        const mc = await modCheck(text + " " + opts.join(" ") + " " + (S.pend ? S.pend.name : S.imgs.map(m => m.file.name).join(" ")));
         if (mc === "block") throw err("BANNED_WORD");
         const body = { body: text }; if (o.gid) body.group_id = o.gid; if (!q("cpPoll").hidden && opts.length >= 2) body.poll = { options: opts };
         if (S.pend) { const up = await UP.upload(S.pend, { onProgress: p => { btn.textContent = p + "%"; } }); Object.assign(body, { file_key: up.key, file_name: up.name, file_size: up.size, mime: up.mime }); }
+        else if (S.imgs.length) {
+          const todo = S.imgs.filter(m => !m.up); let nxt = 0, dn = 0, fl = null;
+          const worker = async () => { while (nxt < todo.length && !fl) { const m = todo[nxt++]; m.err = false; try { m.up = await UP.upload(m.file, { onProgress: p => setP(m, p) }); setP(m, 100); btn.textContent = (++dn) + "/" + todo.length; } catch (e) { m.err = true; fl = e; pendUi(); } } };
+          if (todo.length) btn.textContent = "0/" + todo.length;
+          await Promise.all([worker(), worker()]); if (fl) throw fl;
+          const ups = S.imgs.map(m => m.up), f0 = ups[0];
+          Object.assign(body, { file_key: f0.key, file_name: f0.name, file_size: f0.size, mime: f0.mime });
+          if (ups.length > 1) body.attachments = S.imgs.map(m => ({ key: m.up.key, name: m.up.name, size: m.up.size, mime: m.up.mime, w: m.w || null, h: m.h || null }));
+        }
         btn.textContent = "…";
         const r = one(await api("POST", "/rest/v1/posts?select=" + POST_SEL, body, { Prefer: "return=representation" }));
         close(); done(r, mc); return;
-      } catch (e) { pm.className = "pfm bad"; pm.textContent = emsg(e); console.warn("post:", e); }
+      } catch (e) { pm.className = "pfm bad"; let raw = ""; try { raw = (e && e.message) || JSON.stringify(e) || ""; } catch (x) {} pm.textContent = /attachments/i.test(raw) ? "एक से ज़्यादा photo के लिए database में attachments column जोड़ना बाक़ी है (SQL migration चलाएँ)।" : emsg(e); console.warn("post:", e); }
       btn.disabled = false; btn.textContent = "Post";
     };
     if (auto === "img") q("cpFi").click(); else if (auto === "pdf") q("cpFd").click(); else if (auto === "cam") q("cpFc").click(); else if (auto === "poll") pl(); else q("cpTx").focus();
   }
-  /* ---- Comments sheet (table `comments`: Part 9 mein SQL) ---- */
+  /* ---- Comments screen (Phase 4a: YouTube-style; logic/API wahi) ---- */
+  const COMMENT_LIKES = true; /* migrations/002_comment_likes.sql chalane ke BAAD true karo */
+  const cts = ts => { const m = Math.max(0, Math.round((Date.now() - new Date(ts).getTime()) / 6e4)); if (m < 1) return "now"; if (m < 60) return m + "m ago"; if (m < 1440) return Math.round(m / 60) + "h ago"; if (m < 10080) return Math.round(m / 1440) + "d ago"; if (m < 525600) return Math.round(m / 10080) + "w ago"; return Math.round(m / 525600) + "y ago"; };
+  const CBK = ic('<path d="M15 5l-7 7 7 7"/>');
   async function comments(pid, card) {
-    const el = document.createElement("div"); el.className = "cmsheet cmsmall"; let rp = null;
-    el.innerHTML = '<header class="cmsh"><button class="ib" id="ccX" aria-label="बंद करें">' + IC.close + "</button><h2>Comments</h2><span class=\"ib\"></span></header>" +
-      '<div class="cmcpb" id="ccL"><div class="cmempty">लोड हो रहा है…</div></div><div id="ccR"></div><div class="cmbar cmcbar"><input id="ccI" class="cmc" maxlength="500" placeholder="कमेंट लिखें…"><button class="btn" id="ccS" aria-label="भेजें" style="flex:none">' + IC.send + "</button></div>";
+    const el = document.createElement("div"); el.className = "cmsheet jkc"; let rp = null, liked = new Set();
+    const cap = card && card.querySelector(".cmcap .cmbody"), th = card && card.querySelector(".cmpost img, .cmpost .cmimg");
+    const info = (cap || th) ? '<div class="jkc-info"><div class="jkc-it">Comments on “' + esc(((cap && cap.textContent) || "this post").trim()) + '”</div>' + (th && th.src ? '<img src="' + esc(th.src) + '" alt="">' : "") + "</div>" : "";
+    el.innerHTML = '<header class="jkc-hd"><button class="ib" id="ccX" aria-label="वापस">' + CBK + "</button><h2>Comments</h2></header>" + info +
+      '<div class="jkc-list" id="ccL">' + SKEL + '</div><div id="ccR"></div><div class="jkc-bar"><span class="jkc-me">' + av(ME || { display_name: "J", username: "x" }) + '</span><input id="ccI" class="jkc-in" maxlength="500" placeholder="Add a comment…"><button class="jkc-send" id="ccS" aria-label="भेजें">' + IC.send + "</button></div>";
     document.body.appendChild(el); document.body.style.overflow = "hidden";
     const q = id => el.querySelector("#" + id), close = () => { el.remove(); document.body.style.overflow = ""; };
-    const row = (c, top) => '<div class="cmcm" data-cid="' + c.id + '"><div>' + av(c.author) + '</div><div class="cmcb"><b class="pfx">' + nm(c.author) + vfy(c.author) + "</b> <small>" + tm(c.created_at) + '</small><div class="pfx">' + lnk(c.body) + "</div>" +
-      (top ? '<button class="cmrp" data-rp="' + c.id + '" data-n="' + esc(nm(c.author)) + '">Reply</button><div class="cmrep"></div>' : "") + "</div></div>";
-    const setRp = r => { rp = r; q("ccR").innerHTML = r ? '<div class="cmchip" style="margin:0 14px"><span>↩ ' + esc(r.n) + ' को जवाब</span><button id="ccRx" aria-label="रद्द">' + IC.close + "</button></div>" : ""; q("ccI").placeholder = r ? "जवाब लिखें…" : "कमेंट लिखें…"; if (r) q("ccRx").onclick = () => setRp(null); };
-    const put = c => { const L = q("ccL"); if (c.parent_id) { const par = L.querySelector('[data-cid="' + c.parent_id + '"] .cmrep'); if (par) { par.insertAdjacentHTML("beforeend", row(c, false)); return; } } L.insertAdjacentHTML("beforeend", row(c, !c.parent_id)); };
+    const lk = c => COMMENT_LIKES ? '<button class="jkc-lk' + (liked.has(c.id) ? " on" : "") + '" data-lk="' + c.id + '" aria-label="लाइक">' + IC.heart + "<span>" + (c.like_count ? kf(c.like_count) : "") + "</span></button>" : "";
+    const row = (c, top) => '<div class="jkc-c' + (top ? "" : " rp") + '" data-cid="' + c.id + '"><div class="jkc-av">' + av(c.author) + '</div><div class="jkc-b"><div class="jkc-m">@' + esc((c.author && c.author.username) || "user") + vfy(c.author) + " • " + cts(c.created_at) + '</div><div class="jkc-t cl pfx">' + lnk(c.body) + "</div>" +
+      '<div class="jkc-a">' + lk(c) + '<button class="jkc-rb" data-rp="' + (c.parent_id || c.id) + '" data-n="' + esc(nm(c.author)) + '" aria-label="जवाब">' + IC.chat + "</button></div>" +
+      (top ? '<button class="jkc-tg" data-tg="1" hidden></button><div class="jkc-reps" hidden></div>' : "") + "</div></div>";
+    const fix = () => el.querySelectorAll(".jkc-t.cl").forEach(t => { if (t.scrollHeight > t.clientHeight + 2 && !t.nextElementSibling.classList.contains("jkc-rm")) t.insertAdjacentHTML("afterend", '<button class="jkc-rm" data-rm="1">… Read more</button>'); });
+    const upd = top => { const box = top.querySelector(".jkc-reps"), n = box.children.length, tg = top.querySelector(".jkc-tg"); tg.hidden = !n; tg.innerHTML = "• " + n + (n > 1 ? " replies " : " reply ") + (box.hidden ? "⌄" : "⌃"); };
+    const setRp = r => { rp = r; q("ccR").innerHTML = r ? '<div class="jkc-chip"><span>↩ ' + esc(r.n) + ' को जवाब</span><button id="ccRx" aria-label="रद्द">' + IC.close + "</button></div>" : ""; q("ccI").placeholder = r ? "Add a reply…" : "Add a comment…"; if (r) q("ccRx").onclick = () => setRp(null); };
+    const put = (c, open) => { const L = q("ccL"); if (c.parent_id) { const top = L.querySelector('[data-cid="' + c.parent_id + '"]'); if (top) { const box = top.querySelector(".jkc-reps"); box.insertAdjacentHTML("beforeend", row(c, false)); if (open) box.hidden = false; upd(top); return; } } L.insertAdjacentHTML("beforeend", row(c, !c.parent_id)); };
     q("ccX").onclick = close;
-    q("ccL").onclick = e => { const b = e.target.closest("[data-rp]"); if (b) { setRp({ id: b.dataset.rp, n: b.dataset.n }); q("ccI").focus(); } };
-    try { const rows = await api("GET", "/rest/v1/comments?select=" + POST_SEL + "&post_id=eq." + pid + "&order=created_at.asc&limit=200") || []; q("ccL").innerHTML = ""; if (!rows.length) q("ccL").innerHTML = '<div class="cmempty">अभी कोई कमेंट नहीं।<br>पहला कमेंट आप करें!</div>'; rows.forEach(put); }
-    catch (e) { q("ccL").innerHTML = '<div class="cmempty">कमेंट अभी उपलब्ध नहीं हैं।</div>'; }
-    q("ccS").onclick = async () => {
+    q("ccL").onclick = async e => {
+      const b = e.target.closest("[data-rp]"); if (b) { setRp({ id: b.dataset.rp, n: b.dataset.n }); q("ccI").focus(); return; }
+      const rm = e.target.closest("[data-rm]"); if (rm) { rm.previousElementSibling.classList.remove("cl"); rm.remove(); return; }
+      const tg = e.target.closest("[data-tg]"); if (tg) { const top = tg.closest(".jkc-c"); top.querySelector(".jkc-reps").hidden = !top.querySelector(".jkc-reps").hidden; upd(top); return; }
+      const l = e.target.closest("[data-lk]"); if (l) { const id = l.dataset.lk, on = !liked.has(id), s = l.querySelector("span"), n = (+s.dataset.n || 0) + (on ? 1 : -1); try { on ? await api("POST", "/rest/v1/comment_likes", { comment_id: id, user_id: uid() }, { Prefer: "return=minimal" }) : await api("DELETE", "/rest/v1/comment_likes?comment_id=eq." + id + "&user_id=eq." + uid()); on ? liked.add(id) : liked.delete(id); l.classList.toggle("on", on); s.dataset.n = n; s.textContent = n > 0 ? kf(n) : ""; } catch (er) { fail(er); } }
+    };
+    const load = async () => {
+      q("ccL").innerHTML = SKEL;
+      try {
+        const rows = await api("GET", "/rest/v1/comments?select=" + POST_SEL + "&post_id=eq." + pid + "&order=created_at.asc&limit=200") || [];
+        if (COMMENT_LIKES && rows.length) { try { const ids = rows.map(r => r.id).join(","); (await api("GET", "/rest/v1/comment_likes?select=comment_id&user_id=eq." + uid() + "&comment_id=in.(" + ids + ")") || []).forEach(x => liked.add(x.comment_id)); } catch (x) {} }
+        q("ccL").innerHTML = ""; if (!rows.length) { q("ccL").innerHTML = emp(IC.chat, "अभी कोई कमेंट नहीं", "पहला कमेंट आप करें!"); return; }
+        rows.forEach(c => put(c)); fix();
+      } catch (e) { q("ccL").innerHTML = emp(IC.chat, "कमेंट अभी उपलब्ध नहीं हैं", '<button class="btn" id="ccRt" style="margin-top:10px">Retry</button>'); q("ccRt").onclick = load; }
+    };
+    load();
+    const send = async () => {
       const t = q("ccI").value.trim(); if (!t) return; q("ccS").disabled = true;
       try {
         if ((await modCheck(t)) === "block") throw err("BANNED_WORD");
         const body = { post_id: pid, body: t }; if (rp) body.parent_id = rp.id;
         const r = one(await api("POST", "/rest/v1/comments?select=" + POST_SEL, body, { Prefer: "return=representation" }));
-        const L = q("ccL"), em = L.querySelector(".cmempty"); if (em) em.remove(); put(r); q("ccI").value = ""; setRp(null);
+        const L = q("ccL"), em = L.querySelector(".cmempty"); if (em) em.remove(); put(r, true); fix(); q("ccI").value = ""; setRp(null);
         const sp = card && card.querySelector("[data-c] span"); if (sp) sp.textContent = (+sp.textContent || 0) + 1;
       } catch (e) { fail(e); }
       q("ccS").disabled = false;
     };
+    q("ccS").onclick = send; q("ccI").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); send(); } };
   }
   /* ---- File Preview + Attachment options (bottom sheet) ---- */
   function filePreview(f) {
@@ -658,7 +776,7 @@ a.dnpay{display:block;text-align:center;text-decoration:none;background:#16a34a;
       '<div class="card cmcomp"><div class="cmrow">' + av(ME) + '<button class="cmfake" id="cmOpen">Create Post…</button></div>' +
       '<div class="cmqa"><button class="cmmini" id="cmPh">' + IC.photo + " Photo</button><button class=\"cmmini\" id=\"cmPd\">" + IC.pdf + " PDF</button>" +
       '<button class="cmmini" id="cmPl">' + IC.poll + ' Poll</button><button class="cmmini" id="cmMo">' + IC.more + " More</button></div></div>";
-    const modes = o.gid ? "" : '<div class="cmpills">' + [["latest", "Feed"], ["explore", "Explore"], ["following", "Following"]].map(m => '<button data-m="' + m[0] + '" class="' + (mode === m[0] ? "on" : "") + '">' + m[1] + "</button>").join("") + "</div>";
+    const modes = o.gid ? "" : '<div class="cmpills jkf-tabs">' + [["latest", "Feed"], ["explore", "Explore"], ["following", "Following"]].map(m => '<button data-m="' + m[0] + '" class="' + (mode === m[0] ? "on" : "") + '">' + m[1] + "</button>").join("") + "</div>";
     box.innerHTML = modes + comp + '<div id="cmList"></div><div id="cmMore"></div>';
     box.querySelectorAll(".cmpills button").forEach(b => { b.onclick = () => { FEEDMODE = b.dataset.m; feedView(box, o); }; });
     const list = $("cmList"), more = $("cmMore");
@@ -668,10 +786,10 @@ a.dnpay{display:block;text-align:center;text-decoration:none;background:#16a34a;
       $("cmPl").onclick = () => composer(o, "poll", done); $("cmMo").onclick = () => attachSheet(o, done);
     }
     async function loadMore() {
-      if (S.busy || S.done) return; S.busy = true; more.innerHTML = '<div class="cmempty">लोड हो रहा है…</div>';
+      if (S.busy || S.done) return; S.busy = true; more.innerHTML = list.children.length ? '<div class="cmempty">लोड हो रहा है…</div>' : SKEL;
       try {
         if (mode === "following") { if (!S.fl) { try { S.fl = ((await api("GET", "/rest/v1/follows?select=followee_id&follower_id=eq." + uid() + "&limit=500")) || []).map(x => x.followee_id); } catch (e) { S.fl = []; } }
-          if (!S.fl.length) { S.done = true; more.innerHTML = '<div class="cmempty">आप अभी किसी को फ़ॉलो नहीं करते।</div>'; S.busy = false; return; } }
+          if (!S.fl.length) { S.done = true; more.innerHTML = emp(IC.groups, "आप अभी किसी को फ़ॉलो नहीं करते", "लोगों को फ़ॉलो करें, उनकी पोस्ट यहाँ दिखेंगी"); S.busy = false; return; } }
         const q = "/rest/v1/posts?select=" + POST_SEL + "&" + (o.gid ? "group_id=eq." + o.gid : "group_id=is.null") + (o.isMod ? "" : "&is_hidden=eq.false") +
           (mode === "following" ? "&author_id=in.(" + S.fl.join(",") + ")" : "") + (S.before && mode !== "explore" ? "&created_at=lt." + encodeURIComponent(S.before) : "") + "&order=" + (mode === "explore" ? "like_count.desc,created_at.desc" : "created_at.desc") + "&limit=" + PAGE;
         const rows = await api("GET", q) || [];
@@ -681,37 +799,45 @@ a.dnpay{display:block;text-align:center;text-decoration:none;background:#16a34a;
           try { (await api("GET", "/rest/v1/post_saves?select=post_id&post_id=in.(" + ids + ")") || []).forEach(l => o.saved.add(l.post_id)); } catch (e) {}
           const pids = rows.filter(r => r.poll).map(r => r.id);
           if (pids.length) try { const mv = {}; (await api("GET", "/rest/v1/poll_votes?select=post_id,option_idx&post_id=in.(" + pids.join(",") + ")") || []).forEach(v => { mv[v.post_id] = v.option_idx; }); rows.forEach(r => { if (r.poll && mv[r.id] != null) r.my_vote = mv[r.id]; }); } catch (e) {}
-          list.insertAdjacentHTML("beforeend", rows.map(r => postHtml(r, o)).join("")); S.before = rows[rows.length - 1].created_at;
+          list.insertAdjacentHTML("beforeend", rows.map(r => postHtml(r, o)).join("")); S.before = rows[rows.length - 1].created_at; prevs(rows, list);
         }
         if (rows.length < PAGE || mode === "explore") S.done = true;
-        if (!list.children.length) more.innerHTML = '<div class="cmempty">अभी कोई पोस्ट नहीं है।<br>पहली पोस्ट आप करें! ✍️</div>';
-        else more.innerHTML = S.done ? '<div class="cmempty">— और पोस्ट नहीं हैं —</div>' : '<button class="btn ghost" id="cmLM" style="width:100%">और पोस्ट देखें</button>';
+        if (!list.children.length) more.innerHTML = emp(IC.feed, "अभी कोई पोस्ट नहीं है", "पहली पोस्ट आप करें!");
+        else more.innerHTML = S.done ? '<div class="cmempty">— और पोस्ट नहीं हैं —</div>' : '<button class="btn ghost" id="cmLM">और पोस्ट देखें</button>';
         if (!S.done && $("cmLM")) { $("cmLM").onclick = loadMore; if (window.IntersectionObserver) { if (S.io) S.io.disconnect(); S.io = new IntersectionObserver(en => { if (en[0].isIntersecting && document.body.contains(more)) loadMore(); }, { rootMargin: "300px" }); S.io.observe(more); } }
-      } catch (e) { more.innerHTML = '<div class="cmempty">पोस्ट लोड नहीं हो पाईं।<br><br><button class="btn" id="cmLR" style="width:100%">फिर कोशिश करें</button></div>'; $("cmLR").onclick = loadMore; console.warn("feed:", e); }
+      } catch (e) { more.innerHTML = '<div class="cmempty">पोस्ट लोड नहीं हो पाईं।<br><br><button class="btn" id="cmLR">फिर कोशिश करें</button></div>'; $("cmLR").onclick = loadMore; console.warn("feed:", e); }
       S.busy = false;
     }
+    list.addEventListener("scroll", carScroll, true);
+    const LT = { id: null, t: 0, h: 0 };
     list.addEventListener("click", async e => {
       const card = e.target.closest(".cmpost"); if (!card) return; const id = card.dataset.id;
       const u = e.target.closest("[data-u]"); if (u) return showUser(u.dataset.u);
       const l = e.target.closest("[data-l]");
       if (l) {
-        const on = l.classList.contains("on"), sp = l.querySelector("span"), n = +sp.textContent || 0;
-        const setUi = v => { l.classList.toggle("on", v); sp.textContent = Math.max(0, n + (v ? 1 : 0) - (on ? 1 : 0)); if (v) o.liked.add(id); else o.liked.delete(id); };
+        const on = l.classList.contains("on"), sp = l.querySelector("span"), n = +sp.dataset.n || +sp.textContent || 0;
+        const setUi = v => { l.classList.toggle("on", v); if (v) { l.classList.remove("pop"); void l.offsetWidth; l.classList.add("pop"); } sp.dataset.n = Math.max(0, n + (v ? 1 : 0) - (on ? 1 : 0)); sp.textContent = kf(sp.dataset.n); { const lk = card.querySelector(".cmlk"); if (lk) { lk.hidden = !(+sp.dataset.n > 0); lk.querySelector("b").textContent = kf(sp.dataset.n); } } if (v) o.liked.add(id); else o.liked.delete(id); };
         setUi(!on);
         try { if (!on) await api("POST", "/rest/v1/post_likes", { post_id: id }, { Prefer: "return=minimal" }); else await api("DELETE", "/rest/v1/post_likes?post_id=eq." + id + "&user_id=eq." + uid()); }
-        catch (er) { if (!(er.code === "DUP" && !on)) { setUi(on); l.classList.toggle("on", on); sp.textContent = n; fail(er); } }
+        catch (er) { if (!(er.code === "DUP" && !on)) { setUi(on); l.classList.toggle("on", on); sp.dataset.n = n; sp.textContent = kf(n); fail(er); } }
         return;
       }
       const pv = e.target.closest("[data-pv]");
       if (pv) { const p = o.polls && o.polls[id]; if (!p || p.my_vote != null) return; const i = +pv.dataset.pv;
         try { await api("POST", "/rest/v1/poll_votes", { post_id: id, option_idx: i }, { Prefer: "return=minimal" }); p.my_vote = i; p.poll_counts = (p.poll_counts || p.poll.options.map(() => 0)).slice(); p.poll_counts[i] = (p.poll_counts[i] || 0) + 1; card.querySelector(".cmpoll").outerHTML = pollHtml(p, o); } catch (er) { fail(er); } return; }
+      const cv = e.target.closest("[data-cv]");
+      if (cv) {
+        const now = Date.now(), srcs = [].map.call(cv.parentNode.querySelectorAll("img"), x => x.src), ix = +cv.dataset.cv;
+        if (LT.id === id && now - LT.t < 300) { clearTimeout(LT.h); LT.t = 0; const lb = card.querySelector("[data-l]"); if (lb && !lb.classList.contains("on")) lb.click(); const r = cv.getBoundingClientRect(), cr = card.getBoundingClientRect(), pp = document.createElement("span"); pp.className = "jkc-pop"; pp.innerHTML = IC.heart; pp.style.left = (r.left - cr.left + r.width / 2) + "px"; pp.style.top = (r.top - cr.top + r.height / 2) + "px"; card.appendChild(pp); setTimeout(() => pp.remove(), 800); return; }
+        LT.id = id; LT.t = now; clearTimeout(LT.h); LT.h = setTimeout(() => { LT.t = 0; openViewer(srcs, ix); }, 300); return;
+      }
       const fp = e.target.closest("[data-fp]");
       if (fp) { e.preventDefault(); return filePreview({ url: fp.getAttribute("href"), name: fp.dataset.n, size: +fp.dataset.s, kind: fp.dataset.m }); }
       if (e.target.closest("[data-mo]")) { const m = card.querySelector(".cmmenu"); m.hidden = !m.hidden; return; }
       if (e.target.closest("[data-c]")) return comments(id, card);
       if (e.target.closest("[data-sh]")) { const url = location.origin + location.pathname + "#feed", tx = (card.querySelector(".cmbody") || {}).textContent || "JAKHAR Community"; try { if (navigator.share) await navigator.share({ title: "JAKHAR Community", text: tx.slice(0, 120), url }); else { await navigator.clipboard.writeText(url); toast("लिंक कॉपी हो गया"); } } catch (er) {} return; }
       const sv = e.target.closest("[data-sv]");
-      if (sv) { const on = sv.classList.contains("on"); sv.classList.toggle("on", !on); try { if (!on) await api("POST", "/rest/v1/post_saves", { post_id: id }, { Prefer: "return=minimal" }); else await api("DELETE", "/rest/v1/post_saves?post_id=eq." + id + "&user_id=eq." + uid()); toast(on ? "सेव हटाया" : "सेव हो गया"); } catch (er) { if (!(er.code === "DUP" && !on)) { sv.classList.toggle("on", on); fail(er); } } return; }
+      if (sv) { const on = sv.classList.contains("on"); sv.classList.toggle("on", !on); if (!on) { sv.classList.remove("pop"); void sv.offsetWidth; sv.classList.add("pop"); } try { if (!on) await api("POST", "/rest/v1/post_saves", { post_id: id }, { Prefer: "return=minimal" }); else await api("DELETE", "/rest/v1/post_saves?post_id=eq." + id + "&user_id=eq." + uid()); toast(on ? "सेव हटाया" : "सेव हो गया"); } catch (er) { if (!(er.code === "DUP" && !on)) { sv.classList.toggle("on", on); fail(er); } } return; }
       if (e.target.closest("[data-rep]")) return reportDlg("post", id);
       if (e.target.closest("[data-del]")) {
         if (!confirm("यह पोस्ट हटाएँ?")) return;
@@ -729,18 +855,18 @@ a.dnpay{display:block;text-align:center;text-decoration:none;background:#16a34a;
 
   /* =========================== GROUPS (list / search / join by code) =========================== */
   function gCard(g, mine) {
-    return '<button class="cmcr" data-g="' + g.id + '"><span class="cmcrav">' + gAv(g) + '</span><span class="cmcrm"><b class="pfx">' + esc(g.name) + "</b><small>" + (g.type === "private" ? "🔒 प्राइवेट" : "🌐 पब्लिक") + " · " + (g.member_count || 0) + " सदस्य</small>" +
+    return '<button class="cmcr jkg" data-g="' + g.id + '"><span class="cmcrav">' + gAv(g) + '</span><span class="cmcrm"><b class="pfx">' + esc(g.name) + "</b><small>" + (g.type === "private" ? "🔒 प्राइवेट" : "🌐 पब्लिक") + " · " + (g.member_count || 0) + " सदस्य</small>" +
       (g.description ? '<small class="pfx">' + esc(g.description.slice(0, 60)) + "</small>" : "") + '</span><span class="cmgb' + (mine ? " o" : "") + '">' + (mine ? "खोलें" : "जुड़ें") + "</span></button>";
   }
   function codeOf(raw) { raw = String(raw || "").trim(); const m = /[?&]join=([0-9a-f]{8,40})/i.exec(raw) || /([0-9a-f]{12})\s*$/i.exec(raw); return m ? m[1].toLowerCase() : ""; }
   async function groupsView(box) {
     let tab = GTAB, f = "all", qs = "", mine = [], tmr = null; GTAB = "mine"; const mineIds = new Set();
-    box.innerHTML = '<div class="cmpills" id="gTabs"><button data-t="mine" class="' + (tab === "mine" ? "on" : "") + '">My Groups</button><button data-t="disc" class="' + (tab === "disc" ? "on" : "") + '">Discover</button></div><div class="cmsearch">' + IC.search + '<input id="cmQ" placeholder="Search groups..." maxlength="40"></div>' +
+    box.innerHTML = '<div class="cmpills jkf-tabs" id="gTabs"><button data-t="mine" class="' + (tab === "mine" ? "on" : "") + '">My Groups</button><button data-t="disc" class="' + (tab === "disc" ? "on" : "") + '">Discover</button></div><div class="cmsearch">' + IC.search + '<input id="cmQ" placeholder="Search groups..." maxlength="40"></div>' +
       '<div class="cmpills sm" id="gF">' + [["all", "All"], ["public", "Public"], ["private", "Private"]].map(x => '<button data-f="' + x[0] + '" class="' + (x[0] === "all" ? "on" : "") + '">' + x[1] + "</button>").join("") + '</div><div id="gL"><div class="cmempty">लोड हो रहा है…</div></div>' +
       '<div class="card" style="margin-top:14px"><div class="cmh" style="margin-top:0">इनवाइट कोड / लिंक</div><div class="cmrow"><input id="cmCode" class="cmc" placeholder="इनवाइट कोड / लिंक" maxlength="200"><button class="btn" id="cmJoin" style="flex:none;padding:11px 16px">जुड़ें</button></div></div>';
     box.addEventListener("click", e => { const g = e.target.closest("[data-g]"); if (g) openGroup(g.dataset.g); });
     $("cmJoin").onclick = () => { const c = codeOf($("cmCode").value); if (!c) return toast("सही इनवाइट कोड या लिंक डालें"); handleJoin(c); };
-    const empty = t => '<div class="cmempty">' + t + "</div>";
+    const empty = t => { const a = String(t).split("<br>"); return emp(IC.groups, a[0], a[1] || ""); };
     const drawMine = () => { const r = mine.filter(g => (f === "all" || g.type === f) && (!qs || g.name.toLowerCase().indexOf(qs) >= 0)); $("gL").innerHTML = r.length ? r.map(g => gCard(g, true)).join("") : empty(mine.length ? "कोई ग्रुप नहीं मिला।" : "आप अभी किसी ग्रुप में नहीं हैं।<br>Discover से जुड़ें, या ऊपर ＋ से अपना ग्रुप बनाएँ।"); };
     async function pub(term) {
       const c = $("gL"); if (!c || tab !== "disc") return;

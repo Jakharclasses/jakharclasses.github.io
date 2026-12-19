@@ -3,16 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b3a8c">
 <link rel="preconnect" href="https://gpqrkxyypadgvguomfrr.supabase.co" crossorigin>
-<meta name="theme-color" content="#F1F5F9">
+<meta name="theme-color" content="#F7F9FC">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Poppins:wght@500;600;700&display=swap">
 <script>
 /* Theme: Light / Dark / Auto (phone ki setting). Key jk_theme. Paint se pehle lagta hai. */
 (function(){var K="jk_theme",mq=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)");
 function mode(){var m="auto";try{m=localStorage.getItem(K)||"auto"}catch(e){}return m==="light"||m==="dark"?m:"auto"}
-function apply(){var m=mode(),d=m==="dark"||(m==="auto"&&!!mq&&mq.matches);document.documentElement.classList.toggle("dark",d);var c=document.querySelector("meta[name=theme-color]");if(c)c.content=d?"#0F172A":"#F1F5F9"}
+function apply(){var m=mode(),d=m==="dark"||(m==="auto"&&!!mq&&mq.matches);document.documentElement.classList.toggle("dark",d);var c=document.querySelector("meta[name=theme-color]");if(c)c.content=d?"#0B0F19":"#F7F9FC"}
 function set(m){try{localStorage.setItem(K,m)}catch(e){}apply()}
 window.JKLang={get:function(){var l=null;try{l=localStorage.getItem("jk_lang")}catch(e){}return l==="en"||l==="hi"?l:null},has:function(){return !!this.get()},set:function(l){try{localStorage.setItem("jk_lang",l)}catch(e){}}};
 window.JKTheme={mode:mode,set:set,cycle:function(){var n={auto:"light",light:"dark",dark:"auto"}[mode()];set(n);return n}};
@@ -24,7 +23,7 @@ if(mq&&mq.addEventListener)mq.addEventListener("change",apply);apply();})();
 <link rel="apple-touch-icon" href="/icon-192.png">
 <script>
 /* DEV MODE: true = login gate band (sirf chat/preview me dekhne ke liye). FINAL RELEASE se pehle false karna zaroori hai. */
-window.JK_DEV=true;
+window.JK_DEV=false;
 /* MOCK MODE: true = nakli data (community-mock.js), Supabase ki zaroorat nahi. FINAL se pehle false karna zaroori hai. */
 window.JK_MOCK=false;
 /* LOGIN GATE (rank-analyzer.html jaisa): jkx_auth ke bina Community nahi khulegi. Link/invite yaad rakh kar Study App ke login par bhejo. */
@@ -36,8 +35,8 @@ document.documentElement.style.display="none";
 location.replace("index.html#login");})();
 </script>
 <style>
-:root{--navy:#1E40AF;--main:#2563EB;--bg:#F1F5F9;--surface:#FFFFFF;--field:#F8FAFC;--soft:#E0EAFF;--softink:#1E40AF;--ink:#0F172A;--mute:#64748B;--line:#E2E8F0;--ok:#059669;--okbg:#D1FAE5;--bad:#DC2626;--badbg:#FEE2E2;--warn:#F59E0B;--sh:0 1px 3px rgba(15,23,42,.08),0 6px 18px rgba(15,23,42,.06)}
-.dark{--main:#3B82F6;--bg:#0F172A;--surface:#1E293B;--field:#0F172A;--soft:rgba(59,130,246,.18);--softink:#93C5FD;--ink:#F8FAFC;--mute:#94A3B8;--line:#334155;--ok:#10B981;--okbg:rgba(16,185,129,.16);--bad:#EF4444;--badbg:rgba(239,68,68,.16);--sh:0 1px 3px rgba(0,0,0,.35)}
+:root{--navy:#1E40AF;--main:#2563EB;--bg:#F7F9FC;--surface:#FFFFFF;--field:#F8FAFC;--soft:#E0EAFF;--softink:#1E40AF;--ink:#0F172A;--mute:#64748B;--line:#E8EDF5;--ok:#059669;--okbg:#D1FAE5;--bad:#DC2626;--badbg:#FEE2E2;--warn:#F59E0B;--sh:0 1px 3px rgba(15,23,42,.08),0 6px 18px rgba(15,23,42,.06)}
+.dark{--main:#3B82F6;--bg:#0B0F19;--surface:#151B2B;--field:#0B0F19;--soft:rgba(59,130,246,.18);--softink:#93C5FD;--ink:#F8FAFC;--mute:#94A3B8;--line:#232B3F;--ok:#10B981;--okbg:rgba(16,185,129,.16);--bad:#EF4444;--badbg:rgba(239,68,68,.16);--sh:0 1px 3px rgba(0,0,0,.35)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,"Noto Sans Devanagari","Segoe UI",system-ui,Arial,sans-serif;line-height:1.5}
 button{font:inherit;cursor:pointer}
@@ -154,6 +153,163 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:0;box-sh
 .cmsoon{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;color:var(--mute);padding:36px 16px}
 .cmsoon .ic{width:40px;height:40px;color:var(--main)}.cmsoon b{color:var(--ink);font-size:17px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ===== v9 redesign: Phase 1 (header, buttons, floating nav) ===== */
+#app .hd{background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:10px 14px}
+#app .hd h1{font-size:18px;font-weight:700;letter-spacing:-.3px}
+#app .hd .ib{width:40px;height:40px;min-width:40px;border-radius:50%;background:transparent;border:0;color:var(--ink)}
+#app .hd .ib:active{background:var(--soft)}
+#app .hd .logo{border-radius:12px;background:linear-gradient(135deg,var(--navy),var(--main))}
+#app .btn{border-radius:12px;min-height:44px;font-weight:600;letter-spacing:.1px;transition:transform .12s,opacity .12s}
+#app .btn:active{transform:scale(.97)}
+#app .btn.ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+#app .cm.cmhub{padding-bottom:104px}
+#app .cmtabs.cmnav{left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:calc(100% - 28px);max-width:440px;border:1px solid var(--line);border-radius:999px;padding:6px;background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 8px 28px rgba(15,23,42,.16);gap:2px}
+#app .cmnav button{flex:1;position:relative;min-height:48px;border-radius:999px;gap:2px;font-size:10.5px;font-weight:500;color:var(--mute);transition:background .18s,color .18s}
+#app .cmnav button .ic{width:22px;height:22px}
+#app .cmnav button.on{background:var(--soft);color:var(--main);font-weight:600}
+#app .cmnav button.on .ic{stroke-width:2.2}
+/* compact buttons (v9.1): बड़े बॉक्स छोटे किए */
+#app .btn,.mdl .btn{flex:none;min-height:36px;padding:7px 16px;font-size:14px;font-weight:600;border-radius:10px;line-height:1.2;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+#app .btn .ic,.mdl .btn .ic{width:18px;height:18px}
+#app .cmrow .btn,#app .pfb2 .btn{flex:1 1 0;min-width:0}
+#app .btn.ghost{border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+#app .cmsh .btn{padding:7px 18px;min-height:36px}
+#app .cmgb{min-height:32px;padding:6px 12px;font-size:13px;border-radius:9px}
+#app .cmpills{gap:6px}#app .cmpills button{padding:7px 14px;font-size:13px;flex:none;border-radius:999px}
+#app .cm .cmmini{min-height:40px;min-width:40px;padding:0 10px;background:transparent;border:0;color:var(--ink);gap:5px;font-size:13px}
+#app .cm .cmmini.on{color:var(--main)}
+/* ===== v9 Phase 2a: post card (Instagram layout) ===== */
+#app .cm .cmpost{padding:10px 0 6px;overflow:hidden;border-radius:0;border-width:1px 0;box-shadow:none;margin:0 -14px 8px}
+#app .cm .cmpost .cmph{padding:0 12px;margin-bottom:10px;gap:10px}
+#app .cm .cmpost .cmau .pfa,#app .cm .cmpost .cmau img{width:40px;height:40px}
+#app .cm .cmpost .cmwho b{font-size:14px;font-weight:600}
+#app .cm .cmpost .cmwho small{font-size:12px;display:block}
+#app .cm .cmpost .cmmo{margin-left:auto;padding:0;min-width:36px;min-height:36px;border-radius:50%}
+#app .cm .cmpost .cmmenu{margin:0 12px 8px}
+#app .cm .cmpost>a[data-fp]{display:block;background:var(--field)}
+#app .cm .cmpost .cmimg{width:100%;max-width:none;max-height:min(125vw,560px);margin:0;border-radius:0;object-fit:contain;background:var(--field);display:block;min-height:160px}
+#app .cm .cmpost>.cmpdf{margin:0 12px 6px;padding:12px;border:1px solid var(--line);background:var(--field);border-radius:12px}
+#app .cm .cmpost>.cmpdf .ic{width:34px;height:34px;padding:7px;border-radius:9px;background:var(--soft);color:var(--main);box-sizing:border-box}
+#app .cm .cmpost .cmact{border:0;margin:2px 0 0;padding:4px 6px 0;gap:0}
+#app .cm .cmpost .cmact .sv{margin-left:auto}
+#app .cm .cmpost .cmcap{padding:2px 14px 0;font-size:14.5px;line-height:1.5}
+#app .cm .cmpost .cmcap.cl{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#app .cm .cmpost .cmcap b{font-weight:600}
+#app .cm .cmpost .cmcap .cmbody{font-size:inherit;white-space:pre-wrap}
+#app .cm .cmpost .cmcap a{color:var(--main);text-decoration:none}
+#app .cm .cmpost .cmmore,#app .cm .cmpost .cmvall{display:block;background:none;border:0;padding:3px 14px;font-size:14px;color:var(--mute);text-align:left}
+#app .cm .cmpost .cmvall{padding-bottom:4px}
+#app .cm .cmpost>.cmbody{padding:0 14px}
+/* ===== v9 Phase 2b: tags, empty, skeleton ===== */
+#app .cmtag{color:var(--main);font-weight:500}#app .cmbub.me .cmtag{color:#fff;text-decoration:underline}
+#app #cmMore{text-align:center}
+#app .cmem{display:flex;flex-direction:column;align-items:center;gap:6px;padding:36px 20px;color:var(--mute)}
+#app .cmem .ic{width:44px;height:44px;padding:11px;border-radius:50%;background:var(--soft);color:var(--main);box-sizing:border-box}
+#app .cmem b{color:var(--ink);font-size:15px;font-weight:600}#app .cmem span{font-size:13px;line-height:1.5}
+#app .cmsk{background:var(--surface);border:solid var(--line);border-width:1px 0;margin:0 -14px 8px;padding:10px 0 12px}
+#app .cmsk-h{display:flex;align-items:center;gap:10px;padding:0 12px 10px}
+#app .cmsk i,#app .cmsk u,#app .cmsk-m,#app .cmsk-l{display:block;background:var(--line);text-decoration:none}
+#app .cmsk i{width:40px;height:40px;border-radius:50%}#app .cmsk u{width:40%;height:12px;border-radius:6px}
+#app .cmsk-m{height:min(70vw,300px)}#app .cmsk-l{height:11px;border-radius:6px;margin:12px 14px 0;width:85%}#app .cmsk-l.s{width:50%}
+#app .cmsk i,#app .cmsk u,#app .cmsk-m,#app .cmsk-l{animation:cmsh 1.3s ease-in-out infinite}
+@keyframes cmsh{50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){#app .cmsk *{animation:none!important}}
+/* ===== v9 Phase 3a: carousel + viewer ===== */
+#app .cmcar{position:relative;background:var(--field)}
+#app .cmcar-t{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;aspect-ratio:var(--r,1);overscroll-behavior-x:contain}
+#app .cmcar-t::-webkit-scrollbar{display:none}
+#app .cmslide{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center;min-width:0}
+#app .cmslide img{width:100%;height:100%;object-fit:contain;display:block}
+#app .cmcar-n{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;pointer-events:none}
+#app .cmcar-d{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:5px;padding:4px 7px;border-radius:999px;background:rgba(0,0,0,.35);pointer-events:none}
+#app .cmcar-d i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.6);transition:background .15s,transform .15s}
+#app .cmcar-d i.on{background:#60A5FA;transform:scale(1.25)}
+.cmvw{position:fixed;inset:0;z-index:100;background:#000}
+.cmvw-t{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;touch-action:pan-x pinch-zoom}
+.cmvw-t::-webkit-scrollbar{display:none}
+.cmvw-t>div{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center}
+.cmvw img{max-width:100%;max-height:100%;object-fit:contain}
+.cmvw-x{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:10px;z-index:2;background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:50%}
+.cmvw-n{position:absolute;top:calc(18px + env(safe-area-inset-top,0px));right:14px;z-index:2;color:#fff;background:rgba(0,0,0,.5);padding:3px 10px;border-radius:999px;font-size:13px;font-weight:600}
+/* ===== v9 Phase 3b: composer photo grid ===== */
+.cmsheet .cmpg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 4px}
+.cmsheet .cmpt{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--field);border:1px solid var(--line)}
+.cmsheet .cmpt img{width:100%;height:100%;object-fit:cover;display:block}
+.cmsheet .cmpt.er{outline:2px solid var(--bad)}
+.cmsheet .cmpn{position:absolute;left:5px;top:5px;min-width:20px;height:20px;border-radius:10px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;padding:0 5px}
+.cmsheet .cmpt button{position:absolute;border:0;background:rgba(0,0,0,.6);color:#fff;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.cmsheet .cmpx{right:4px;top:4px;width:26px;height:26px;border-radius:50%}.cmsheet .cmpx .ic{width:14px;height:14px;stroke-width:2.4}
+.cmsheet .cmpl,.cmsheet .cmpr{bottom:6px;width:28px;height:28px;border-radius:50%;font-size:20px;line-height:1}
+.cmsheet .cmpl{left:5px}.cmsheet .cmpr{right:5px}
+.cmsheet .cmpb{position:absolute;left:0;right:0;bottom:0;height:3px;background:transparent}.cmsheet .cmpb u{display:block;height:100%;background:var(--main);width:0;text-decoration:none;transition:width .2s}
+.cmsheet .cmpe{position:absolute;inset:auto 0 0 0;background:var(--bad);color:#fff;font-size:11px;text-align:center;padding:3px 0}
+.cmsheet .cmpc{display:block;color:var(--mute);font-size:12px;margin:2px 0 8px}
+@media (prefers-reduced-motion:reduce){#app .btn,#app .cmnav button{transition:none}}
+/* ===== v10 Phase 4a: comments screen (YouTube-style) ===== */
+.cmsheet.jkc{padding-bottom:0;z-index:16}
+.jkc-hd{display:flex;align-items:center;gap:6px;padding:8px 10px;position:sticky;top:0;background:var(--bg);z-index:2}.jkc-hd h2{margin:0;font-size:20px;font-weight:700;flex:1}
+.jkc-info{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--field);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 14px}
+.jkc-it{font-size:13px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-width:0}.jkc-info img{width:56px;height:40px;object-fit:cover;border-radius:8px;flex:none}
+.jkc-list{flex:1;overflow:auto;padding:6px 14px 12px}
+.jkc-c{display:flex;gap:12px;padding:10px 0}.jkc-c.rp{padding:8px 0 4px}
+.jkc-av{flex:none}.jkc-av .pfa{width:36px;height:36px;font-size:15px}.jkc-c.rp .jkc-av .pfa{width:26px;height:26px;font-size:12px}
+.jkc-b{flex:1;min-width:0}.jkc-m{font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jkc-t{font-size:15.5px;line-height:1.5;margin-top:2px;word-break:break-word;white-space:pre-wrap}.jkc-t.cl{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.jkc-rm,.jkc-tg{border:0;background:none;color:var(--mute);font-size:13px;font-weight:600;padding:2px 0}.jkc-tg{color:var(--main);display:block;padding:8px 0 2px}
+.jkc-a{display:flex;align-items:center;gap:8px;margin-top:4px}
+.jkc-lk,.jkc-rb{border:0;background:none;color:var(--mute);display:inline-flex;align-items:center;gap:6px;min-height:36px;min-width:36px;padding:0 8px;border-radius:18px;font-size:13px}.jkc-lk.on{color:var(--main)}.jkc-lk.on .ic{fill:currentColor}.jkc-a .ic{width:20px;height:20px}
+.jkc-reps{margin-left:-2px;padding-left:10px;border-left:2px solid var(--line);border-radius:0 0 0 12px}
+.jkc-chip{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 14px 6px;padding:6px 12px;border-radius:12px;background:var(--soft);color:var(--softink);font-size:13px}.jkc-chip button{border:0;background:none;color:inherit;display:flex;padding:4px}.jkc-chip .ic{width:16px;height:16px}
+.jkc-bar{display:flex;align-items:center;gap:10px;padding:8px 14px calc(8px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--bg)}
+.jkc-me .pfa{width:34px;height:34px;font-size:14px}
+.jkc-in{flex:1;min-width:0;min-height:42px;border-radius:22px;border:1px solid var(--line);background:var(--field);color:var(--ink);padding:0 16px;font:inherit;font-size:15px;outline:0}.jkc-in:focus{border-color:var(--main)}
+.jkc-send{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--main);color:#fff;display:flex;align-items:center;justify-content:center}.jkc-send:disabled{opacity:.5}.jkc-send .ic{width:18px;height:18px}
+@media (prefers-reduced-motion:reduce){.jkc *{animation:none!important}}
+/* ===== v11 Phase 4b: like/save pop + double-tap like ===== */
+#app .cmpost{position:relative}
+#app .cmact .cmmini.pop .ic{animation:jkpop .35s ease-out}
+@keyframes jkpop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+#app .cmact .cmmini.on:not(.sv) .ic{fill:currentColor}
+.jkc-pop{position:absolute;z-index:3;pointer-events:none;color:#fff;transform:translate(-50%,-50%);animation:jkbig .8s ease-out forwards;filter:drop-shadow(0 2px 8px rgba(0,0,0,.45))}
+.jkc-pop .ic{width:84px;height:84px;fill:currentColor;stroke:currentColor}
+@keyframes jkbig{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}70%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.05)}}
+@media (prefers-reduced-motion:reduce){#app .cmact .cmmini.pop .ic,.jkc-pop{animation:none!important}.jkc-pop{opacity:.9}}
+/* ===== v12: Instagram heart (red when liked) ===== */
+#app .cmact .cmmini.on[data-l]{color:#ED4956}#app .cmact .cmmini.on[data-l] .ic{fill:currentColor}
+.jkc-lk.on{color:#ED4956}
+/* ===== v13 Phase 5a: Instagram profile ===== */
+#app .jkp{padding:4px 2px 12px}.jkp-top{display:flex;align-items:center;gap:18px}.jkp-av .pfa{width:86px;height:86px;font-size:34px}
+#app .jkp-st{flex:1;margin:0;text-align:center}.jkp-st b{font-size:18px!important}.jkp-st small{font-size:12.5px}
+.jkp-nm{margin-top:10px;font-weight:700;font-size:15px}.jkp-un{color:var(--mute);font-size:13px}.jkp-bio{margin-top:4px;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.jkp .cmchips{margin-top:8px}
+.jkp-btns{display:flex;gap:8px;margin-top:12px}#app .jkp-btns .btn{flex:1;min-height:36px;padding:0 10px;font-size:14px;font-weight:600}
+.jkp-tabs{display:flex;border-top:1px solid var(--line);margin:4px -14px 0}.jkp-tabs button{flex:1;border:0;background:none;color:var(--mute);min-height:44px;display:flex;align-items:center;justify-content:center;border-bottom:2px solid transparent}.jkp-tabs button.on{color:var(--ink);border-bottom-color:var(--ink)}
+#app .jkp-grid{gap:2px;margin:0 -14px}.jkp-t{position:relative;aspect-ratio:1;border:0;padding:0;background:var(--field);overflow:hidden;display:block}.jkp-t img{width:100%;height:100%;object-fit:cover;display:block}
+.jkp-d{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--mute);font-size:12px;padding:8px;text-align:left}.jkp-d.tx{align-items:flex-start;justify-content:flex-start;color:var(--ink);overflow:hidden;line-height:1.35}.jkp-d .ic{width:30px;height:30px}
+.jkp-ct{position:absolute;right:6px;top:6px;color:#fff;display:flex;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}.jkp-ct .ic{width:18px;height:18px}
+/* ===== v14 Phase 5b: chats + notifications ===== */
+#app .cmsearch{background:var(--field);border:1px solid var(--line);border-radius:999px;min-height:42px;padding:0 14px}
+#app .cmcr{border-bottom:0;padding:10px 6px;border-radius:14px}#app .cmcr:active{background:var(--soft)}#app .cmcrav .pfa{width:54px;height:54px;font-size:22px}
+#app .cmcr.un .cmcrm b{font-weight:700}#app .cmcr.un .cmcrm small{color:var(--ink);font-weight:600}#app .cmcr.un .cmcrt small{color:var(--main);font-weight:600}
+.cmcrm b{font-weight:600}.cmbadge{background:var(--main)}
+.jkn-h{font-weight:700;font-size:15px;margin:14px 4px 4px}
+.jkn-av{position:relative}.jkn-av .pfa{width:46px;height:46px;font-size:19px}
+.jkn-bd{position:absolute;right:-3px;bottom:-3px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--bg);font-style:normal}.jkn-bd .ic{width:12px;height:12px;stroke-width:2.2}
+#app .cmnt.un{border-radius:14px}
+/* ===== v15 Phase 5c: feed/group tabs, group cards, settings ===== */
+#app .cmpills.jkf-tabs{gap:0;border-bottom:1px solid var(--line);margin:0 -14px 12px;padding:0 14px}
+#app .cmpills.jkf-tabs button{flex:1;border:0;border-radius:0;background:none;color:var(--mute);padding:12px 4px;font-size:14px;border-bottom:2.5px solid transparent;margin-bottom:-1px}
+#app .cmpills.jkf-tabs button.on{background:none;color:var(--ink);border-bottom-color:var(--main)}
+#app .cmcr.jkg{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:8px}
+#app .cmcr.jkg .cmcrav .pfa{width:50px;height:50px}.cmcr.jkg .cmgb{flex:none;border:0;border-radius:999px;padding:7px 16px;font-size:13px;font-weight:600;background:var(--main);color:#fff;min-height:34px;display:inline-flex;align-items:center}.cmcr.jkg .cmgb.o{background:var(--soft);color:var(--softink)}
+.cmset{gap:6px}.cmset>small{font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin-top:6px}
+#app .cmset .cmpills{background:var(--field);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+#app .cmset .cmpills button{border:0;background:none;color:var(--mute);flex:1;min-height:36px}#app .cmset .cmpills button.on{background:var(--main);color:#fff}
+/* ===== v17: likes line, comment preview, viewer zoom, composer ===== */
+#app .cm .cmpost .cmlk{padding:2px 14px 0;font-size:14px}#app .cm .cmpost .cmlk[hidden]{display:none}
+#app .cm .cmpost .jkc-pv{display:block;width:100%;background:none;border:0;padding:3px 14px;font-size:14px;color:var(--mute);text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jkc-pv b{color:var(--ink);font-weight:600}
+.cmvw img{will-change:transform;transform-origin:center center;-webkit-user-drag:none;user-select:none}
+.cmsheet #cpTx{resize:none;min-height:140px;overflow:auto}.jkc-cnt{display:block;text-align:right;color:var(--mute);font-size:12px;margin-top:4px}
 </style>
 </head>
 <body>
@@ -166,7 +322,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:0;box-sh
 const SM_BASE="https://gpqrkxyypadgvguomfrr.supabase.co",SM_KEY="sb_publishable_WIDLgN0x4IX2_LYy2WBWCA_3-zLJvrq";
 const CONTACT={yt:"https://youtube.com/@vinodkumarnath007",tg:"https://t.me/vinodkumarnath007",mail:"nvinu2259@gmail.com"};
 const DONATE={upi:"vinodnath@ptyes",name:"",qr:""};
-const COMM_V="8";   /* community.js ka version — index.html ke JK_COMM_V jaisa; community.js badle to dono badlo */
+const COMM_V="17";   /* community.js ka version — index.html ke JK_COMM_V jaisa; community.js badle to dono badlo */
 const smE=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),1800)}
 try{const th=JSON.parse(localStorage.getItem("jk_theme")||"[]");document.documentElement.classList.toggle("dark",th[0]==="dark")}catch(e){}
@@ -339,7 +495,7 @@ async function boot(){
   try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}   /* ?join=... URL se hatao (code sessionStorage me hai) */
   if(!window.JKI18N){try{await loadJs("community-i18n.js")}catch(e){}}
   if(window.JKI18N)JKI18N.start();
-  if(window.JK_MOCK&&!window.JK_MOCKED){try{await loadJs("community-mock.js")}catch(e){}}
+  if(window.JK_DEV&&window.JK_MOCK&&/^(localhost|127\.0\.0\.1|)$/.test(location.hostname)&&!window.JK_MOCKED){try{await loadJs("community-mock.js")}catch(e){}}
   try{await loadComm()}
   catch(e){
     app.innerHTML=hdr(BACK,"","Student Community")+'<main class="pg"><div class="card" style="text-align:center">Community अभी खुल नहीं पा रही।<br>इंटरनेट जाँचकर फिर कोशिश करें।<br><br><button class="btn" id="cmR" style="width:100%">फिर कोशिश करें</button></div></main>';
